@@ -131,6 +131,9 @@ type MetricsQuery struct {
 	Currency string
 	// ChurnWindow is how far back churn counts. Zero means 30 days.
 	ChurnWindow time.Duration
+	// CreatedBy, when set, leaves out subscriptions created after it, for
+	// figures as of a past time.
+	CreatedBy time.Time
 }
 
 // PlanCount is one slice of the plan mix.

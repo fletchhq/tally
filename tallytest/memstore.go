@@ -562,6 +562,9 @@ func (m *MemoryStore) Metrics(ctx context.Context, q tally.MetricsQuery) (tally.
 	var monthly, yearly int64
 	mix := map[string]int{}
 	for _, s := range m.subs {
+		if !q.CreatedBy.IsZero() && s.CreatedAt.After(q.CreatedBy) {
+			continue
+		}
 		c := comped(s, now)
 		switch {
 		case c:
