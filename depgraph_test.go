@@ -77,6 +77,7 @@ func TestModuleGraph(t *testing.T) {
 	}{
 		{dir: "."},
 		{dir: "stripe", build: []string{tallyMod}},
+		{dir: "paddle", build: []string{tallyMod}},
 		{dir: "nock", build: []string{tallyMod, "github.com/fletchhq/fletch/nock"},
 			test: []string{"github.com/fletchhq/fletch/nock/sqlite", "github.com/fletchhq/fletch/nock/postgres"}},
 		{dir: "quiver", build: []string{tallyMod, "github.com/fletchhq/fletch/quiver"}},
