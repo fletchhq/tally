@@ -3,6 +3,8 @@ go 1.27
 use (
 	.
 	./nock
+	./portal
 	./quiver
+	./sight
 	./stripe
 )

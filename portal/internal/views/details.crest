@@ -1,0 +1,7 @@
+<section class="card">
+  <header class="card-head"><p class="eyebrow">Billing details</p></header>
+  <dl class="kv kv-pad">
+    {for i, kv := range d.Rows key i}<div class="kv-row"><dt>{kv.Label}</dt><dd>{kv.Value}</dd></div>{/for}
+  </dl>
+  {if d.Edit != nil}<footer class="card-foot"><p>Name, email, address and tax IDs are kept by your payment provider.</p><HostedButton h={*d.Edit} /></footer>{/if}
+</section>

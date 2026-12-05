@@ -896,6 +896,12 @@ func (s *Store) Metrics(ctx context.Context, q tally.MetricsQuery) (tally.Metric
 		window = 30 * 24 * time.Hour
 	}
 	now := norm(q.Now)
+	// created is far in the future unless CreatedBy is set, so the filter
+	// keeps every row by default.
+	created := norm(time.Date(9999, 1, 1, 0, 0, 0, 0, time.UTC))
+	if !q.CreatedBy.IsZero() {
+		created = norm(q.CreatedBy)
+	}
 	comped := compedSQL("")
 	var out tally.Metrics
 	var counts [6]sql.NullInt64
@@ -906,8 +912,8 @@ func (s *Store) Metrics(ctx context.Context, q tally.MetricsQuery) (tally.Metric
 		SUM(CASE WHEN NOT `+comped+` AND status IN ('past_due', 'unpaid') THEN 1 ELSE 0 END),
 		SUM(CASE WHEN cancel_at_period_end AND ends_at > ? AND status NOT IN `+endedSQL+` THEN 1 ELSE 0 END),
 		SUM(CASE WHEN status = 'canceled' AND ends_at >= ? AND ends_at <= ? THEN 1 ELSE 0 END)
-		FROM billing_subscriptions`,
-		[]any{now, now, now, now, now, now.Add(-window), now}, func(r *sql.Rows) error {
+		FROM billing_subscriptions WHERE created_at <= ?`,
+		[]any{now, now, now, now, now, now.Add(-window), now, created}, func(r *sql.Rows) error {
 			return r.Scan(&counts[0], &counts[1], &counts[2], &counts[3], &counts[4], &counts[5])
 		})
 	if err != nil {
@@ -919,8 +925,8 @@ func (s *Store) Metrics(ctx context.Context, q tally.MetricsQuery) (tally.Metric
 	var monthly, yearly int64
 	err = s.query(ctx, `SELECT i."interval", CAST(SUM(i.unit_amount * i.quantity) AS BIGINT)
 		FROM billing_subscription_items i JOIN billing_subscriptions s ON s.id = i.subscription_id
-		WHERE NOT i.metered AND i.currency = ? AND s.status IN ('active', 'past_due') AND NOT `+compedSQL("s.")+`
-		GROUP BY i."interval"`, []any{cur, now}, func(r *sql.Rows) error {
+		WHERE NOT i.metered AND i.currency = ? AND s.status IN ('active', 'past_due') AND NOT `+compedSQL("s.")+` AND s.created_at <= ?
+		GROUP BY i."interval"`, []any{cur, now, created}, func(r *sql.Rows) error {
 		var iv string
 		var sum sql.NullInt64
 		if err := r.Scan(&iv, &sum); err != nil {
@@ -941,8 +947,8 @@ func (s *Store) Metrics(ctx context.Context, q tally.MetricsQuery) (tally.Metric
 	out.ARR = out.MRR.Mul(12)
 
 	err = s.query(ctx, `SELECT plan, COUNT(*) FROM billing_subscriptions
-		WHERE status IN ('trialing', 'active', 'past_due', 'unpaid', 'paused') OR `+comped+` GROUP BY plan`,
-		[]any{now}, func(r *sql.Rows) error {
+		WHERE (status IN ('trialing', 'active', 'past_due', 'unpaid', 'paused') OR `+comped+`) AND created_at <= ? GROUP BY plan`,
+		[]any{now, created}, func(r *sql.Rows) error {
 			var pc tally.PlanCount
 			err := r.Scan(&pc.Plan, &pc.Count)
 			out.PlanMix = append(out.PlanMix, pc)

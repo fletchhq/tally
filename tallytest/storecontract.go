@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"reflect"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -388,6 +389,29 @@ func RunStoreContract(t *testing.T, newStore func(t *testing.T) tally.Store) {
 		}
 		if got.ChurnRateBP() != 1666 {
 			t.Fatalf("churn %d bp, want 1666", got.ChurnRateBP())
+		}
+	})
+
+	t.Run("MetricsCreatedBy", func(t *testing.T) {
+		st := newStore(t)
+		c := mustCustomer(t, st, "u1", "ada@example.com", now)
+		for i, at := range []time.Time{now.Add(-48 * time.Hour), now.Add(-time.Hour)} {
+			s := tally.Subscription{Billable: c.Billable, CustomerID: c.ID, Name: "s" + strconv.Itoa(i), Plan: "basic",
+				Provider: tally.ProviderFake, ProviderID: "sub_c" + strconv.Itoa(i), Status: tally.StatusActive, Quantity: 1,
+				Items:     []tally.SubscriptionItem{{ProviderItemID: "si", PriceLookupKey: "k", Quantity: 1, UnitAmount: tally.USD(1000), Interval: tally.IntervalMonth}},
+				CreatedAt: at, UpdatedAt: at}
+			if err := st.SaveSubscription(ctx, &s); err != nil {
+				t.Fatal(err)
+			}
+		}
+		for _, tc := range []struct {
+			by     time.Time
+			active int
+		}{{time.Time{}, 2}, {now, 2}, {now.Add(-2 * time.Hour), 1}, {now.Add(-72 * time.Hour), 0}} {
+			got, err := st.Metrics(ctx, tally.MetricsQuery{Now: now, CreatedBy: tc.by})
+			if err != nil || got.Active != tc.active || got.MRR != tally.USD(int64(tc.active)*1000) || len(got.PlanMix) != min(tc.active, 1) {
+				t.Errorf("Metrics(CreatedBy %v) = %+v, %v; want %d active", tc.by, got, err, tc.active)
+			}
 		}
 	})
 }

@@ -1,0 +1,28 @@
+<div class="modal-layer" x-data="tallyModal" data-name="confirm" data-open="true" x-bind:hidden="hidden" x-on:keydown.escape.window="close" data-back={c.M.BackHref}>
+  <div class="modal sheet" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <header class="modal-head">
+      <div><h2 class="modal-title" id="confirm-title">{c.M.Title}</h2><p class="modal-sub">{c.M.Sub}</p></div>
+      <a class="icon-btn" href={c.M.BackHref} aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></a>
+    </header>
+    <form method="post" action={c.M.Action}>
+      <input type="hidden" name="_csrf" value={c.M.CSRF}>
+      <input type="hidden" name="plan" value={c.M.Plan}>
+      <input type="hidden" name="interval" value={c.M.Interval}>
+      <input type="hidden" name="seats" value={c.M.Seats}>
+      <div class="modal-body">
+        <p class="eyebrow">Prorated to the day</p>
+        <div class="ledger">
+          {for i, ln := range c.M.Lines key i}<div class="ledger-row"><span>{ln.Label}</span><span class="mono" class:credit={ln.Credit}>{ln.Amount}</span></div>{/for}
+          <div class="ledger-row ledger-total"><span>Charged today</span><span class="mono">{c.M.Total}</span></div>
+        </div>
+        {if c.M.Then != ""}<p class="then"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>{c.M.Then}</p>{/if}
+        {if c.M.Payment != ""}<p class="paynote">{c.M.Payment}</p>{/if}
+      </div>
+      <footer class="modal-foot">
+        {if c.M.Note != ""}<p class="modal-note">{c.M.Note}</p>{/if}
+        <a class="btn btn-secondary" href={c.M.BackHref}>Back</a>
+        <button type="submit" class="btn btn-primary">{c.M.Submit}</button>
+      </footer>
+    </form>
+  </div>
+</div>

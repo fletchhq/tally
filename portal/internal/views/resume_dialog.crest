@@ -1,0 +1,13 @@
+<div class="modal-layer" x-data="tallyModal" data-name="resume" data-open={r.M.Open} hidden?={!r.M.Open} x-bind:hidden="hidden" x-on:tally-open.window="onOpen" x-on:keydown.escape.window="close">
+  <div class="modal sheet" role="dialog" aria-modal="true" aria-labelledby="resume-title">
+    <header class="modal-head"><div><h2 class="modal-title" id="resume-title">Resume {r.M.Plan}?</h2></div></header>
+    <form method="post" action={r.M.Action}>
+      <input type="hidden" name="_csrf" value={r.M.CSRF}>
+      <div class="modal-body"><p class="modal-text">{r.M.Message}</p></div>
+      <footer class="modal-foot">
+        <a class="btn btn-secondary" href={r.M.BackHref} x-on:click.prevent="close">Not now</a>
+        <button type="submit" class="btn btn-primary">Resume subscription</button>
+      </footer>
+    </form>
+  </div>
+</div>

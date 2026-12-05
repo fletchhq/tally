@@ -466,3 +466,63 @@ func TestPortalAndPaymentMethod(t *testing.T) {
 		t.Fatalf("pay-what-you-want Checkout = %+v, %v", r, err)
 	}
 }
+
+func TestSyncSubscriptionAndPause(t *testing.T) {
+	e := newEnv(t, teamCatalog())
+	team := tally.Ref("team", "9")
+	sub, err := e.svc.Subscribe(ctx, team, "starter")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.fake.CancelSubscription(ctx, sub.ProviderID, true); err != nil {
+		t.Fatal(err)
+	}
+	if e.current(team).CancelAtPeriodEnd {
+		t.Fatal("the local mirror changed without a webhook")
+	}
+	synced, err := e.svc.SyncSubscription(ctx, sub.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !synced.CancelAtPeriodEnd || !e.current(team).CancelAtPeriodEnd {
+		t.Fatalf("SyncSubscription did not mirror the provider: %+v", synced)
+	}
+	if _, err := e.svc.Resume(ctx, team); err != nil {
+		t.Fatal(err)
+	}
+
+	paused, err := e.svc.Pause(ctx, team, time.Time{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if paused.Status != tally.StatusPaused || e.current(team).Status != tally.StatusPaused {
+		t.Fatalf("Pause: status %s", paused.Status)
+	}
+	if got, err := e.svc.Unpause(ctx, team); err != nil || got.Status != tally.StatusActive {
+		t.Fatalf("Unpause: %v %v", got.Status, err)
+	}
+
+	comp, err := e.svc.GrantComp(ctx, tally.Ref("user", "2"), "starter", e.clock.Now().AddDate(0, 1, 0), "ops")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.svc.SyncSubscription(ctx, comp.ID); !errors.Is(err, tally.ErrUnsupported) {
+		t.Fatalf("SyncSubscription of a local comp: %v", err)
+	}
+	if _, err := e.svc.SyncSubscription(ctx, "nope"); !errors.Is(err, tally.ErrNotFound) {
+		t.Fatalf("SyncSubscription of a missing ID: %v", err)
+	}
+}
+
+type noPauseProvider struct{ tally.Provider }
+
+func TestPauseUnsupported(t *testing.T) {
+	e := newEnv(t, teamCatalog())
+	svc := tally.New(noPauseProvider{e.fake}, e.store, tally.WithCatalog(teamCatalog()))
+	if _, err := svc.Pause(ctx, tally.Ref("team", "9"), time.Time{}); !errors.Is(err, tally.ErrUnsupported) {
+		t.Fatalf("Pause without a Pauser: %v", err)
+	}
+	if _, err := svc.Unpause(ctx, tally.Ref("team", "9")); !errors.Is(err, tally.ErrUnsupported) {
+		t.Fatalf("Unpause without a Pauser: %v", err)
+	}
+}
