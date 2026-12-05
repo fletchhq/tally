@@ -26,9 +26,13 @@ type MemoryStore struct {
 	events    map[string]tally.WebhookEvent
 	usage     map[string]tally.UsageRecord
 	trials    map[tally.BillableRef]tally.GenericTrial
+	credits   []tally.CreditEntry
 }
 
-var _ tally.Store = (*MemoryStore)(nil)
+var (
+	_ tally.Store       = (*MemoryStore)(nil)
+	_ tally.CreditStore = (*MemoryStore)(nil)
+)
 
 // NewMemoryStore returns an empty MemoryStore.
 func NewMemoryStore() *MemoryStore {
@@ -78,6 +82,7 @@ type memSnapshot struct {
 	events    map[string]tally.WebhookEvent
 	usage     map[string]tally.UsageRecord
 	trials    map[tally.BillableRef]tally.GenericTrial
+	credits   []tally.CreditEntry
 }
 
 func (m *MemoryStore) snapshot() memSnapshot {
@@ -87,13 +92,13 @@ func (m *MemoryStore) snapshot() memSnapshot {
 	}
 	return memSnapshot{
 		m.seq, maps.Clone(m.customers), subs, maps.Clone(m.invoices), maps.Clone(m.prices),
-		maps.Clone(m.events), maps.Clone(m.usage), maps.Clone(m.trials),
+		maps.Clone(m.events), maps.Clone(m.usage), maps.Clone(m.trials), slices.Clip(m.credits),
 	}
 }
 
 func (m *MemoryStore) restore(s memSnapshot) {
 	m.seq, m.customers, m.subs, m.invoices, m.prices = s.seq, s.customers, s.subs, s.invoices, s.prices
-	m.events, m.usage, m.trials = s.events, s.usage, s.trials
+	m.events, m.usage, m.trials, m.credits = s.events, s.usage, s.trials, s.credits
 }
 
 func (m *MemoryStore) id(prefix string) string {
