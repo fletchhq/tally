@@ -414,4 +414,6 @@ func RunStoreContract(t *testing.T, newStore func(t *testing.T) tally.Store) {
 			}
 		}
 	})
+
+	runCreditContract(t, newStore, now)
 }

@@ -77,6 +77,7 @@ func TestModuleGraph(t *testing.T) {
 	}{
 		{dir: "."},
 		{dir: "stripe", build: []string{tallyMod}},
+		{dir: "paddle", build: []string{tallyMod}},
 		{dir: "nock", build: []string{tallyMod, "github.com/fletchhq/fletch/nock"},
 			test: []string{"github.com/fletchhq/fletch/nock/sqlite", "github.com/fletchhq/fletch/nock/postgres"}},
 		{dir: "quiver", build: []string{tallyMod, "github.com/fletchhq/fletch/quiver"}},
@@ -163,5 +164,29 @@ func TestBillingUIDependsOnlyOnLeaves(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// TestExampleUsesPublishedFletch keeps examples/saas buildable from a clean
+// checkout: it replaces only tally's own modules, with paths inside the
+// repository, and pins Fletch and Sight like the adapters.
+func TestExampleUsesPublishedFletch(t *testing.T) {
+	const dir = "examples/saas"
+	var mod goMod
+	if err := json.Unmarshal([]byte(goOut(t, dir, "mod", "edit", "-json")), &mod); err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range mod.Replace {
+		if (r.Old.Path != tallyMod && !strings.HasPrefix(r.Old.Path, tallyMod+"/")) || !strings.HasPrefix(r.New.Path, "../") || r.New.Version != "" {
+			t.Errorf("%s has replace %s => %s %s; only tally modules => ../.. paths are allowed", dir, r.Old.Path, r.New.Path, r.New.Version)
+		}
+	}
+	for _, r := range mod.Require {
+		switch {
+		case strings.HasPrefix(r.Path, "github.com/fletchhq/fletch") && r.Version != fletchPin:
+			t.Errorf("%s requires %s@%s, want %s", dir, r.Path, r.Version, fletchPin)
+		case r.Path == sightMod && r.Version != sightPin:
+			t.Errorf("%s requires %s@%s, want %s", dir, r.Path, r.Version, sightPin)
+		}
 	}
 }

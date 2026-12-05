@@ -1,7 +1,8 @@
 // Package tallysight is tally's operator dashboard: a Sight plugin with
 // billing KPIs, subscriptions, customers, invoices, and the webhook log,
 // plus audited admin actions (refund, comp, trial extension, cancel and
-// resume, seats, webhook replay, provider sync, pause).
+// resume, seats, webhook replay, provider sync, pause, prepaid credit
+// grants).
 //
 // Every figure comes from the local tally.Store; no page calls the
 // provider. Every action is confirmed, checked against an rbac permission,
@@ -35,6 +36,9 @@ const (
 	PermReplay      rbac.Permission = "tally:replay"
 	PermSync        rbac.Permission = "tally:sync"
 	PermPause       rbac.Permission = "tally:pause"
+	// PermGrantCredits is registered only when the store keeps the credit
+	// ledger (tally.CreditStore).
+	PermGrantCredits rbac.Permission = "tally:grant-credits"
 )
 
 // AuditReader is an audit.Recorder that can read back the events of one

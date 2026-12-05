@@ -273,7 +273,8 @@ func (p *plugin) customerResource() *sight.Resource[tally.Customer, string] {
 			sight.Text("provider_id", sight.Get(func(c *tally.Customer) string { return c.ProviderID })).Label("Provider customer"),
 			sight.Boolean("tax_exempt", sight.Get(func(c *tally.Customer) bool { return c.TaxExempt })).OnlyOnDetail(),
 			sight.DateTime("created", optTime(func(c *tally.Customer) time.Time { return c.CreatedAt })),
-		)
+		).
+		Actions(p.customerActions()...)
 }
 
 // invoiceRow is an invoice with what the refund action needs.

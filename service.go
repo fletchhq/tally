@@ -42,6 +42,8 @@ type Service struct {
 	pastDue   PastDuePolicy
 	exempt    func(ctx context.Context, ref BillableRef) bool
 	maxRefund Money
+	// lowCredits is the WithLowBalanceThreshold value.
+	lowCredits int64
 }
 
 // Option configures a Service.

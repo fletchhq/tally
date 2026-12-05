@@ -96,7 +96,7 @@ func TestEnsureSchemaIsIdempotent(t *testing.T) {
 		}
 	}
 	n, err := nockdb.Scalar[int](ctx, db, nockdb.Raw("SELECT COUNT(*) FROM "+tallynock.MigrationTable))
-	if err != nil || n != 1 {
+	if err != nil || n != 2 {
 		t.Fatalf("%s rows = %d, %v", tallynock.MigrationTable, n, err)
 	}
 	if _, err := tallynock.Migrations("mysql"); err == nil {
@@ -106,7 +106,7 @@ func TestEnsureSchemaIsIdempotent(t *testing.T) {
 
 func TestTablesAreBillingTables(t *testing.T) {
 	want := []string{"billing_customers", "billing_subscriptions", "billing_subscription_items", "billing_invoices",
-		"billing_prices", "billing_webhook_events", "billing_usage", "billing_generic_trials"}
+		"billing_prices", "billing_webhook_events", "billing_usage", "billing_generic_trials", "billing_credit_ledger"}
 	var got []string
 	for _, tb := range tallynock.Tables() {
 		got = append(got, tb.Spec().Name)
