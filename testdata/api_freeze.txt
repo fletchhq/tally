@@ -1,0 +1,765 @@
+tally: const BannerActionRequired BannerTone = "action_required"
+tally: const BannerGracePeriod BannerTone = "grace_period"
+tally: const BannerPastDue BannerTone = "past_due"
+tally: const BannerTrialing BannerTone = "trialing"
+tally: const CheckoutPayment CheckoutMode = "payment"
+tally: const CheckoutSetup CheckoutMode = "setup"
+tally: const CheckoutSubscription CheckoutMode = "subscription"
+tally: const DefaultSubscriptionName untyped string = "default"
+tally: const EventInvoiceActionRequired untyped string = "invoice.payment_action_required"
+tally: const EventInvoicePaymentFailed untyped string = "invoice.payment_failed"
+tally: const EventTrialWillEnd untyped string = "customer.subscription.trial_will_end"
+tally: const IntervalMonth Interval = "month"
+tally: const IntervalYear Interval = "year"
+tally: const InvoiceDraft InvoiceStatus = "draft"
+tally: const InvoiceOpen InvoiceStatus = "open"
+tally: const InvoicePaidStatus InvoiceStatus = "paid"
+tally: const InvoiceUncollectible InvoiceStatus = "uncollectible"
+tally: const InvoiceVoid InvoiceStatus = "void"
+tally: const LensActive Lens = "active"
+tally: const LensAll Lens = ""
+tally: const LensComped Lens = "comped"
+tally: const LensEnded Lens = "ended"
+tally: const LensGrace Lens = "grace"
+tally: const LensPastDue Lens = "past_due"
+tally: const LensTrialing Lens = "trialing"
+tally: const MaxWebhookBody untyped int = 1048576
+tally: const MetaBillable untyped string = "tally_billable"
+tally: const MetaName untyped string = "tally_name"
+tally: const MetaPlan untyped string = "tally_plan"
+tally: const ObjectCheckoutSession ObjectType = "checkout_session"
+tally: const ObjectCustomer ObjectType = "customer"
+tally: const ObjectInvoice ObjectType = "invoice"
+tally: const ObjectOther ObjectType = "other"
+tally: const ObjectSubscription ObjectType = "subscription"
+tally: const ProrationDefault Proration = ""
+tally: const ProrationNone Proration = "none"
+tally: const ProrationNow Proration = "always_invoice"
+tally: const ProviderFake ProviderName = "fake"
+tally: const ProviderPaddle ProviderName = "paddle"
+tally: const ProviderPolar ProviderName = "polar"
+tally: const ProviderStripe ProviderName = "stripe"
+tally: const StatusActive Status = "active"
+tally: const StatusCanceled Status = "canceled"
+tally: const StatusIncomplete Status = "incomplete"
+tally: const StatusIncompleteExpired Status = "incomplete_expired"
+tally: const StatusPastDue Status = "past_due"
+tally: const StatusPaused Status = "paused"
+tally: const StatusTrialing Status = "trialing"
+tally: const StatusUnpaid Status = "unpaid"
+tally: const SyncArchive SyncActionKind = "archive"
+tally: const SyncCreate SyncActionKind = "create"
+tally: const SyncKeep SyncActionKind = "keep"
+tally: const Unlimited int64 = 9223372036854775807
+tally: field ActionRequired.ClientSecret string
+tally: field ActionRequired.SubscriptionID string
+tally: field ActionRequired.URL string
+tally: field ActionRequiredEvent embeds InvoiceEvent
+tally: field ActionRequiredEvent.URL string
+tally: field Address.City string
+tally: field Address.Country string
+tally: field Address.Line1 string
+tally: field Address.Line2 string
+tally: field Address.PostalCode string
+tally: field Address.State string
+tally: field Banner.ActionLabel string
+tally: field Banner.ActionURL string
+tally: field Banner.EndsAt time.Time
+tally: field Banner.Message string
+tally: field Banner.Title string
+tally: field Banner.Tone BannerTone
+tally: field BillableRef.ID string
+tally: field BillableRef.Type string
+tally: field Canceled embeds SubscriptionEvent
+tally: field Canceled.AtPeriodEnd bool
+tally: field Canceled.EndsAt time.Time
+tally: field CheckoutItem.Amount Money
+tally: field CheckoutItem.CustomAmount *CustomAmount
+tally: field CheckoutItem.Interval Interval
+tally: field CheckoutItem.Name string
+tally: field CheckoutItem.PriceID string
+tally: field CheckoutItem.Quantity int64
+tally: field CheckoutRequest.AllowPromotionCodes bool
+tally: field CheckoutRequest.AutomaticTax bool
+tally: field CheckoutRequest.CancelURL string
+tally: field CheckoutRequest.Discounts []Discount
+tally: field CheckoutRequest.IdempotencyKey string
+tally: field CheckoutRequest.Interval Interval
+tally: field CheckoutRequest.Items []CheckoutItem
+tally: field CheckoutRequest.Locale string
+tally: field CheckoutRequest.Metadata map[string]string
+tally: field CheckoutRequest.Mode CheckoutMode
+tally: field CheckoutRequest.Name string
+tally: field CheckoutRequest.Plan string
+tally: field CheckoutRequest.Quantity int64
+tally: field CheckoutRequest.SkipTrial bool
+tally: field CheckoutRequest.SuccessURL string
+tally: field CheckoutRequest.TaxIDCollection bool
+tally: field CheckoutResult.ClientReferenceID string
+tally: field CheckoutResult.Customer string
+tally: field CheckoutResult.ID string
+tally: field CheckoutResult.Metadata map[string]string
+tally: field CheckoutResult.PaymentStatus string
+tally: field CheckoutResult.Status string
+tally: field CheckoutResult.SubscriptionID string
+tally: field Comped embeds SubscriptionEvent
+tally: field Comped.Until time.Time
+tally: field CreateSubscription.AutomaticTax bool
+tally: field CreateSubscription.Customer string
+tally: field CreateSubscription.Discounts []Discount
+tally: field CreateSubscription.IdempotencyKey string
+tally: field CreateSubscription.Metadata map[string]string
+tally: field CreateSubscription.PaymentMethod string
+tally: field CreateSubscription.Prices []SubscriptionPrice
+tally: field CreateSubscription.TrialEnd time.Time
+tally: field CreditDebitParams.Amount int64
+tally: field CreditDebitParams.IdempotencyKey string
+tally: field CreditDebitParams.Reason string
+tally: field CreditDebitParams.Ref string
+tally: field CreditEntry.BalanceAfter int64
+tally: field CreditEntry.Billable BillableRef
+tally: field CreditEntry.CreatedAt time.Time
+tally: field CreditEntry.Delta int64
+tally: field CreditEntry.ExpiresAt *time.Time
+tally: field CreditEntry.ID string
+tally: field CreditEntry.IdempotencyKey string
+tally: field CreditEntry.Reason string
+tally: field CreditEntry.Ref string
+tally: field CreditEvent.At time.Time
+tally: field CreditEvent.Entry CreditEntry
+tally: field CreditGrantParams.Amount int64
+tally: field CreditGrantParams.ExpiresAt *time.Time
+tally: field CreditGrantParams.IdempotencyKey string
+tally: field CreditGrantParams.Reason string
+tally: field CreditGrantParams.Ref string
+tally: field CreditsDebited embeds CreditEvent
+tally: field CreditsGranted embeds CreditEvent
+tally: field CreditsLowBalance embeds CreditEvent
+tally: field CreditsLowBalance.Balance int64
+tally: field CreditsLowBalance.Threshold int64
+tally: field CustomAmount.Max Money
+tally: field CustomAmount.Min Money
+tally: field CustomAmount.Suggested Money
+tally: field Customer.Billable BillableRef
+tally: field Customer.CreatedAt time.Time
+tally: field Customer.Email string
+tally: field Customer.ID string
+tally: field Customer.Metadata map[string]string
+tally: field Customer.Name string
+tally: field Customer.Provider ProviderName
+tally: field Customer.ProviderID string
+tally: field Customer.TaxExempt bool
+tally: field Customer.UpdatedAt time.Time
+tally: field CustomerQuery.Limit int
+tally: field CustomerQuery.Offset int
+tally: field CustomerQuery.Provider ProviderName
+tally: field CustomerQuery.Search string
+tally: field DecodedEvent.Created time.Time
+tally: field DecodedEvent.ID string
+tally: field DecodedEvent.ObjectID string
+tally: field DecodedEvent.ObjectType ObjectType
+tally: field DecodedEvent.Type string
+tally: field Discount.Coupon string
+tally: field Discount.PromotionCode string
+tally: field Ended embeds SubscriptionEvent
+tally: field EventRef.EventID string
+tally: field EventRef.ID string
+tally: field EventRef.Provider ProviderName
+tally: field EventRef.Type string
+tally: field GenericTrial.Billable BillableRef
+tally: field GenericTrial.CreatedAt time.Time
+tally: field GenericTrial.Plan string
+tally: field GenericTrial.TrialEndsAt time.Time
+tally: field Invoice.ActionRequired bool
+tally: field Invoice.AmountDue Money
+tally: field Invoice.AmountPaid Money
+tally: field Invoice.AmountRefunded Money
+tally: field Invoice.Billable BillableRef
+tally: field Invoice.CreatedAt time.Time
+tally: field Invoice.CustomerID string
+tally: field Invoice.HostedURL string
+tally: field Invoice.ID string
+tally: field Invoice.Number string
+tally: field Invoice.PDFURL string
+tally: field Invoice.PaidAt time.Time
+tally: field Invoice.PeriodEnd time.Time
+tally: field Invoice.PeriodStart time.Time
+tally: field Invoice.Provider ProviderName
+tally: field Invoice.ProviderCustomerID string
+tally: field Invoice.ProviderID string
+tally: field Invoice.ProviderSubscriptionID string
+tally: field Invoice.Status InvoiceStatus
+tally: field Invoice.SubscriptionID string
+tally: field Invoice.Total Money
+tally: field InvoiceEvent.At time.Time
+tally: field InvoiceEvent.Invoice Invoice
+tally: field InvoiceLine.Amount Money
+tally: field InvoiceLine.Description string
+tally: field InvoiceLine.PriceLookupKey string
+tally: field InvoiceLine.Proration bool
+tally: field InvoiceLine.Quantity int64
+tally: field InvoicePaid embeds InvoiceEvent
+tally: field InvoicePaymentFailed embeds InvoiceEvent
+tally: field InvoicePreview.AmountDue Money
+tally: field InvoicePreview.Lines []InvoiceLine
+tally: field InvoicePreview.PeriodEnd time.Time
+tally: field InvoicePreview.Subtotal Money
+tally: field InvoicePreview.Total Money
+tally: field InvoiceQuery.Billable BillableRef
+tally: field InvoiceQuery.CustomerID string
+tally: field InvoiceQuery.Limit int
+tally: field InvoiceQuery.Offset int
+tally: field InvoiceQuery.Status InvoiceStatus
+tally: field InvoiceQuery.SubscriptionID string
+tally: field KindDef.Name string
+tally: field KindDef.Resolver Resolver
+tally: field MeterEvent.Customer string
+tally: field MeterEvent.EventName string
+tally: field MeterEvent.Identifier string
+tally: field MeterEvent.Quantity int64
+tally: field MeterEvent.Timestamp time.Time
+tally: field Metrics.ARR Money
+tally: field Metrics.Active int
+tally: field Metrics.Churned int
+tally: field Metrics.Comped int
+tally: field Metrics.MRR Money
+tally: field Metrics.OnGrace int
+tally: field Metrics.PastDue int
+tally: field Metrics.PlanMix []PlanCount
+tally: field Metrics.Trialing int
+tally: field MetricsQuery.ChurnWindow time.Duration
+tally: field MetricsQuery.CreatedBy time.Time
+tally: field MetricsQuery.Currency string
+tally: field MetricsQuery.Now time.Time
+tally: field Money.Amount int64
+tally: field Money.Currency string
+tally: field Page.After string
+tally: field Page.Limit int
+tally: field PaymentFailed embeds SubscriptionEvent
+tally: field PaymentMethod.Brand string
+tally: field PaymentMethod.ExpMonth int
+tally: field PaymentMethod.ExpYear int
+tally: field PaymentMethod.Last4 string
+tally: field PaymentMethod.Type string
+tally: field PlanCount.Count int
+tally: field PlanCount.Plan string
+tally: field PlanDef.Addon bool
+tally: field PlanDef.Description string
+tally: field PlanDef.Features []string
+tally: field PlanDef.Hidden bool
+tally: field PlanDef.Key string
+tally: field PlanDef.Limits map[string]int64
+tally: field PlanDef.MaxSeats int64
+tally: field PlanDef.MinSeats int64
+tally: field PlanDef.Name string
+tally: field PlanDef.Popular bool
+tally: field PlanDef.Prices []*PriceDef
+tally: field PlanDef.TrialDays int
+tally: field PlanDef.Version int
+tally: field PriceDef.Amount Money
+tally: field PriceDef.Interval Interval
+tally: field PriceDef.Legacy bool
+tally: field PriceDef.MeterEvent string
+tally: field PriceDef.MeterKey string
+tally: field PriceDef.Metered bool
+tally: field PriceDef.PerSeat bool
+tally: field PriceDef.Plan string
+tally: field PriceDef.UnitAmount Money
+tally: field PriceDef.Version int
+tally: field PriceMapping.Active bool
+tally: field PriceMapping.LookupKey string
+tally: field PriceMapping.Provider ProviderName
+tally: field PriceMapping.ProviderPriceID string
+tally: field PriceMapping.ProviderProductID string
+tally: field ProviderCheckout.AllowPromotionCodes bool
+tally: field ProviderCheckout.AutomaticTax bool
+tally: field ProviderCheckout.CancelURL string
+tally: field ProviderCheckout.ClientReferenceID string
+tally: field ProviderCheckout.Customer string
+tally: field ProviderCheckout.Discounts []Discount
+tally: field ProviderCheckout.Email string
+tally: field ProviderCheckout.IdempotencyKey string
+tally: field ProviderCheckout.Items []CheckoutItem
+tally: field ProviderCheckout.Locale string
+tally: field ProviderCheckout.Metadata map[string]string
+tally: field ProviderCheckout.Mode CheckoutMode
+tally: field ProviderCheckout.SubscriptionMetadata map[string]string
+tally: field ProviderCheckout.SuccessURL string
+tally: field ProviderCheckout.TaxIDCollection bool
+tally: field ProviderCheckout.TrialEnd time.Time
+tally: field QuantityChanged embeds SubscriptionEvent
+tally: field QuantityChanged.From int64
+tally: field QuantityChanged.To int64
+tally: field ReconcileReport.Checked int
+tally: field ReconcileReport.Created int
+tally: field ReconcileReport.Events int
+tally: field Redirect.ID string
+tally: field Redirect.URL string
+tally: field Refund.Amount Money
+tally: field Refund.ID string
+tally: field Refund.Invoice string
+tally: field Refund.Status string
+tally: field RefundRequest.Amount Money
+tally: field RefundRequest.IdempotencyKey string
+tally: field RefundRequest.Invoice string
+tally: field RefundRequest.Reason string
+tally: field Refunded embeds InvoiceEvent
+tally: field Refunded.Actor string
+tally: field Refunded.Amount Money
+tally: field Refunded.Reason string
+tally: field Resumed embeds SubscriptionEvent
+tally: field Subscription.Billable BillableRef
+tally: field Subscription.BillingMode string
+tally: field Subscription.CancelAtPeriodEnd bool
+tally: field Subscription.CanceledAt time.Time
+tally: field Subscription.CompedUntil time.Time
+tally: field Subscription.CreatedAt time.Time
+tally: field Subscription.CurrentPeriodEnd time.Time
+tally: field Subscription.CurrentPeriodStart time.Time
+tally: field Subscription.CustomerID string
+tally: field Subscription.EndsAt time.Time
+tally: field Subscription.ID string
+tally: field Subscription.Items []SubscriptionItem
+tally: field Subscription.Metadata map[string]string
+tally: field Subscription.Name string
+tally: field Subscription.PastDueSince time.Time
+tally: field Subscription.Plan string
+tally: field Subscription.Provider ProviderName
+tally: field Subscription.ProviderCustomerID string
+tally: field Subscription.ProviderID string
+tally: field Subscription.Quantity int64
+tally: field Subscription.Status Status
+tally: field Subscription.TrialEndsAt time.Time
+tally: field Subscription.UpdatedAt time.Time
+tally: field SubscriptionEvent.At time.Time
+tally: field SubscriptionEvent.Subscription Subscription
+tally: field SubscriptionItem.ID string
+tally: field SubscriptionItem.Interval Interval
+tally: field SubscriptionItem.Metered bool
+tally: field SubscriptionItem.PriceLookupKey string
+tally: field SubscriptionItem.ProviderItemID string
+tally: field SubscriptionItem.ProviderPriceID string
+tally: field SubscriptionItem.Quantity int64
+tally: field SubscriptionItem.UnitAmount Money
+tally: field SubscriptionPrice.Metered bool
+tally: field SubscriptionPrice.PriceID string
+tally: field SubscriptionPrice.Quantity int64
+tally: field SubscriptionQuery.Billable BillableRef
+tally: field SubscriptionQuery.Lens Lens
+tally: field SubscriptionQuery.Limit int
+tally: field SubscriptionQuery.Now time.Time
+tally: field SubscriptionQuery.Offset int
+tally: field SubscriptionQuery.Plan string
+tally: field SubscriptionQuery.Search string
+tally: field SubscriptionQuery.Status []Status
+tally: field SubscriptionStarted embeds SubscriptionEvent
+tally: field SwapRequest.IdempotencyKey string
+tally: field SwapRequest.Metadata map[string]string
+tally: field SwapRequest.Prices []SubscriptionPrice
+tally: field SwapRequest.Proration Proration
+tally: field SwapRequest.ResetBillingCycle bool
+tally: field SwapRequest.SubscriptionID string
+tally: field Swapped embeds SubscriptionEvent
+tally: field Swapped.From string
+tally: field Swapped.To string
+tally: field SyncAction.Kind SyncActionKind
+tally: field SyncAction.LookupKey string
+tally: field SyncAction.ProviderPriceID string
+tally: field SyncOptions.DryRun bool
+tally: field SyncOptions.Existing []PriceMapping
+tally: field SyncPlan.Actions []SyncAction
+tally: field SyncPlan.Mappings []PriceMapping
+tally: field TrialWillEnd embeds SubscriptionEvent
+tally: field TrialWillEnd.TrialEndsAt time.Time
+tally: field UsageQuery.Customer string
+tally: field UsageQuery.End time.Time
+tally: field UsageQuery.EventName string
+tally: field UsageQuery.Start time.Time
+tally: field UsageRecord.Attempts int
+tally: field UsageRecord.Billable BillableRef
+tally: field UsageRecord.CustomerID string
+tally: field UsageRecord.ID string
+tally: field UsageRecord.IdempotencyKey string
+tally: field UsageRecord.LastError string
+tally: field UsageRecord.Meter string
+tally: field UsageRecord.OccurredAt time.Time
+tally: field UsageRecord.Quantity int64
+tally: field UsageRecord.ReportedAt time.Time
+tally: field UsageSummary.End time.Time
+tally: field UsageSummary.Meter string
+tally: field UsageSummary.Quantity int64
+tally: field UsageSummary.Start time.Time
+tally: field WebhookEvent.Attempts int
+tally: field WebhookEvent.EventID string
+tally: field WebhookEvent.ID string
+tally: field WebhookEvent.LastError string
+tally: field WebhookEvent.ObjectID string
+tally: field WebhookEvent.ObjectType ObjectType
+tally: field WebhookEvent.Payload []byte
+tally: field WebhookEvent.ProcessedAt time.Time
+tally: field WebhookEvent.Provider ProviderName
+tally: field WebhookEvent.ReceivedAt time.Time
+tally: field WebhookEvent.ReplayedBy string
+tally: field WebhookEvent.Type string
+tally: field WebhookEventQuery.Failed bool
+tally: field WebhookEventQuery.Limit int
+tally: field WebhookEventQuery.Offset int
+tally: field WebhookEventQuery.Provider ProviderName
+tally: field WebhookEventQuery.Type string
+tally: field WebhookEventQuery.Unprocessed bool
+tally: func Addon(string, string, ...PlanOption) *PlanDef
+tally: func Apply(*Subscription, Subscription) []DomainEvent
+tally: func ApplyInvoice(*Invoice, Invoice, time.Time) []DomainEvent
+tally: func Authorize(Authorizer) KindOption
+tally: func AvailableCredits([]CreditEntry, time.Time) int64
+tally: func Billed(Interval) CallOption
+tally: func BuildCatalog(...*PlanDef) (*Catalog, error)
+tally: func CouponCode(string) Discount
+tally: func Description(string) PlanOption
+tally: func EUR(int64) Money
+tally: func Eligible(EligibilityFunc) KindOption
+tally: func Features(...string) PlanOption
+tally: func GBP(int64) Money
+tally: func Hidden() PlanOption
+tally: func IdempotencyKey(string) CallOption
+tally: func Kind(string, Resolver, ...KindOption) KindDef
+tally: func Limit(string, int64) PlanOption
+tally: func MaxSeats(int64) PlanOption
+tally: func Meter(string) PriceOption
+tally: func Metered(string, ...PriceOption) *PriceDef
+tally: func MinSeats(int64) PlanOption
+tally: func Monthly(Money, ...PriceOption) *PriceDef
+tally: func Named(string) CallOption
+tally: func New(Provider, Store, ...Option) *Service
+tally: func NewCatalog(...*PlanDef) *Catalog
+tally: func NewMoney(int64, string) Money
+tally: func NoProrate() CallOption
+tally: func ParseBillableRef(string) (BillableRef, error)
+tally: func PastDueAllowFor(time.Duration) PastDuePolicy
+tally: func PerSeat() interface{ applyPlan(*PlanDef); applyPrice(*PriceDef) }
+tally: func PerUnit(Money) PriceOption
+tally: func Plan(string, string, ...PlanOption) *PlanDef
+tally: func Popular() PlanOption
+tally: func PromotionCode(string) Discount
+tally: func ProrateNow() CallOption
+tally: func Ref(string, string) BillableRef
+tally: func RequireFeature(*Service, RefFunc, string, net/http.Handler) func(net/http.Handler) net/http.Handler
+tally: func RequirePlan(*Service, RefFunc, string, net/http.Handler) func(net/http.Handler) net/http.Handler
+tally: func RequireSubscription(*Service, RefFunc, net/http.Handler) func(net/http.Handler) net/http.Handler
+tally: func ResetBillingCycle() CallOption
+tally: func Seats(int64) CallOption
+tally: func SkipTrial() CallOption
+tally: func TrialDays(int) PlanOption
+tally: func TrialUntil(time.Time) CallOption
+tally: func USD(int64) Money
+tally: func Version(int) interface{ applyPlan(*PlanDef); applyPrice(*PriceDef) }
+tally: func WithCatalog(*Catalog) Option
+tally: func WithClock(func() time.Time) Option
+tally: func WithDiscount(Discount) CallOption
+tally: func WithDispatcher(Dispatcher) Option
+tally: func WithExemptCheck(func(context.Context, BillableRef) bool) Option
+tally: func WithKinds(...KindDef) Option
+tally: func WithListener(...Listener) Option
+tally: func WithLowBalanceThreshold(int64) Option
+tally: func WithMaxRefundAmount(Money) Option
+tally: func WithMetadata(map[string]string) CallOption
+tally: func WithPastDuePolicy(PastDuePolicy) Option
+tally: func WithPaymentMethod(string) CallOption
+tally: func Yearly(Money, ...PriceOption) *PriceDef
+tally: imethod Billable.BillableRef() BillableRef
+tally: imethod Billable.BillingEmail() string
+tally: imethod Billable.BillingName() string
+tally: imethod BillingAddresser.BillingAddress() Address
+tally: imethod BillingLocaler.BillingLocale() string
+tally: imethod BillingLocaler.BillingTimeZone() *time.Location
+tally: imethod CatalogSyncer.SyncCatalog(context.Context, *Catalog, SyncOptions) (SyncPlan, error)
+tally: imethod CreditStore.CreditBalance(context.Context, BillableRef, time.Time) (int64, error)
+tally: imethod CreditStore.ListCreditEntries(context.Context, BillableRef, Page) ([]CreditEntry, error)
+tally: imethod CreditStore.RecordCreditDebit(context.Context, *CreditEntry) (bool, error)
+tally: imethod CreditStore.RecordCreditGrant(context.Context, *CreditEntry) (bool, error)
+tally: imethod DomainEvent.BillableRef() BillableRef
+tally: imethod DomainEvent.EventName() string
+tally: imethod Invoicer.Invoice(context.Context, string) (Invoice, error)
+tally: imethod Invoicer.Invoices(context.Context, string, Page) ([]Invoice, error)
+tally: imethod Invoicer.UpcomingInvoice(context.Context, string, string) (InvoicePreview, error)
+tally: imethod Meterer.ReportUsage(context.Context, MeterEvent) error
+tally: imethod Meterer.UsageSummary(context.Context, UsageQuery) (UsageSummary, error)
+tally: imethod Pauser.PauseSubscription(context.Context, string, time.Time) (Subscription, error)
+tally: imethod Pauser.UnpauseSubscription(context.Context, string) (Subscription, error)
+tally: imethod PaymentMethods.DefaultPaymentMethod(context.Context, string) (*PaymentMethod, error)
+tally: imethod PlanOption.applyPlan(*PlanDef)
+tally: imethod PriceOption.applyPrice(*PriceDef)
+tally: imethod Provider.Checkout(context.Context, ProviderCheckout) (Redirect, error)
+tally: imethod Provider.CheckoutSession(context.Context, string) (CheckoutResult, error)
+tally: imethod Provider.EnsureCustomer(context.Context, Billable, string) (string, error)
+tally: imethod Provider.Name() ProviderName
+tally: imethod Provider.Portal(context.Context, string, string) (Redirect, error)
+tally: imethod Provider.Subscription(context.Context, string) (Subscription, error)
+tally: imethod Provider.Webhook() WebhookDecoder
+tally: imethod Refunder.Refund(context.Context, RefundRequest) (Refund, error)
+tally: imethod Store.Customer(context.Context, string) (Customer, error)
+tally: imethod Store.CustomerByBillable(context.Context, BillableRef, ProviderName) (Customer, error)
+tally: imethod Store.CustomerByProviderID(context.Context, ProviderName, string) (Customer, error)
+tally: imethod Store.GenericTrial(context.Context, BillableRef) (GenericTrial, error)
+tally: imethod Store.InTx(context.Context, func(context.Context, any) error) error
+tally: imethod Store.InsertUsage(context.Context, *UsageRecord) (bool, error)
+tally: imethod Store.InsertWebhookEvent(context.Context, *WebhookEvent) (bool, error)
+tally: imethod Store.Invoice(context.Context, string) (Invoice, error)
+tally: imethod Store.InvoiceByProviderID(context.Context, ProviderName, string) (Invoice, error)
+tally: imethod Store.ListCustomers(context.Context, CustomerQuery) ([]Customer, int, error)
+tally: imethod Store.ListInvoices(context.Context, InvoiceQuery) ([]Invoice, int, error)
+tally: imethod Store.ListSubscriptions(context.Context, SubscriptionQuery) ([]Subscription, int, error)
+tally: imethod Store.ListWebhookEvents(context.Context, WebhookEventQuery) ([]WebhookEvent, int, error)
+tally: imethod Store.Metrics(context.Context, MetricsQuery) (Metrics, error)
+tally: imethod Store.PendingUsage(context.Context, int) ([]UsageRecord, error)
+tally: imethod Store.PriceMappings(context.Context, ProviderName) ([]PriceMapping, error)
+tally: imethod Store.SaveCustomer(context.Context, *Customer) error
+tally: imethod Store.SaveGenericTrial(context.Context, GenericTrial) error
+tally: imethod Store.SaveInvoice(context.Context, *Invoice) error
+tally: imethod Store.SavePriceMapping(context.Context, PriceMapping) error
+tally: imethod Store.SaveSubscription(context.Context, *Subscription) error
+tally: imethod Store.Subscription(context.Context, string) (Subscription, error)
+tally: imethod Store.SubscriptionByProviderID(context.Context, ProviderName, string) (Subscription, error)
+tally: imethod Store.SubscriptionsFor(context.Context, BillableRef) ([]Subscription, error)
+tally: imethod Store.UpdateUsage(context.Context, UsageRecord) error
+tally: imethod Store.UpdateWebhookEvent(context.Context, WebhookEvent) error
+tally: imethod Store.WebhookEvent(context.Context, string) (WebhookEvent, error)
+tally: imethod SubscriptionLister.ListSubscriptionsSince(context.Context, time.Time, func(Subscription) error) error
+tally: imethod SubscriptionManager.CancelSubscription(context.Context, string, bool) (Subscription, error)
+tally: imethod SubscriptionManager.CreateSubscription(context.Context, CreateSubscription) (Subscription, error)
+tally: imethod SubscriptionManager.ExtendTrial(context.Context, string, time.Time) (Subscription, error)
+tally: imethod SubscriptionManager.PreviewSwap(context.Context, SwapRequest) (InvoicePreview, error)
+tally: imethod SubscriptionManager.ResumeSubscription(context.Context, string) (Subscription, error)
+tally: imethod SubscriptionManager.SwapSubscription(context.Context, SwapRequest) (Subscription, error)
+tally: imethod SubscriptionManager.UpdateQuantity(context.Context, string, int64, Proration, string) (Subscription, error)
+tally: imethod WebhookDecoder.Decode(net/http.Header, []byte) (DecodedEvent, error)
+tally: method (*ActionRequired) Error() string
+tally: method (*Catalog) Plan(string) (*PlanDef, bool)
+tally: method (*Catalog) Plans() []*PlanDef
+tally: method (*Catalog) Price(string) (*PriceDef, bool)
+tally: method (*Catalog) Prices() []*PriceDef
+tally: method (*PlanDef) HasFeature(string) bool
+tally: method (*PlanDef) LimitValue(string) (int64, bool)
+tally: method (*PlanDef) MeteredPrices() []*PriceDef
+tally: method (*PlanDef) Price(Interval) (*PriceDef, bool)
+tally: method (*PlanDef) SubscribePrices(Interval) []*PriceDef
+tally: method (*PriceDef) Currency() string
+tally: method (*PriceDef) LookupKey() string
+tally: method (*Service) ActiveSubscriptions(context.Context, BillableRef) ([]Subscription, error)
+tally: method (*Service) Authorize(context.Context, BillableRef) error
+tally: method (*Service) Banner(context.Context, BillableRef) (*Banner, error)
+tally: method (*Service) Can(context.Context, BillableRef, string) (bool, error)
+tally: method (*Service) Cancel(context.Context, BillableRef, ...CallOption) (Subscription, error)
+tally: method (*Service) CancelNow(context.Context, BillableRef, ...CallOption) (Subscription, error)
+tally: method (*Service) Catalog() *Catalog
+tally: method (*Service) CheckEligible(context.Context, Billable, *PlanDef) error
+tally: method (*Service) Checkout(context.Context, BillableRef, CheckoutRequest) (Redirect, error)
+tally: method (*Service) CreditBalance(context.Context, BillableRef) (int64, error)
+tally: method (*Service) CreditLedger(context.Context, BillableRef, Page) ([]CreditEntry, error)
+tally: method (*Service) Current(context.Context, BillableRef, string) (Subscription, error)
+tally: method (*Service) DebitCredits(context.Context, BillableRef, CreditDebitParams) (CreditEntry, error)
+tally: method (*Service) DecrementQuantity(context.Context, BillableRef, int64, ...CallOption) (Subscription, error)
+tally: method (*Service) DefaultPaymentMethod(context.Context, BillableRef) (*PaymentMethod, error)
+tally: method (*Service) DrainUsage(context.Context, int) (int, error)
+tally: method (*Service) ExtendTrial(context.Context, BillableRef, time.Time, ...CallOption) (Subscription, error)
+tally: method (*Service) GrantComp(context.Context, BillableRef, string, time.Time, string) (Subscription, error)
+tally: method (*Service) GrantCredits(context.Context, BillableRef, CreditGrantParams) (CreditEntry, error)
+tally: method (*Service) IncrementQuantity(context.Context, BillableRef, int64, ...CallOption) (Subscription, error)
+tally: method (*Service) Invoices(context.Context, BillableRef, int, int) ([]Invoice, int, error)
+tally: method (*Service) Kinds() []KindDef
+tally: method (*Service) Limit(context.Context, BillableRef, string) (int64, error)
+tally: method (*Service) Now() time.Time
+tally: method (*Service) OnPlan(context.Context, BillableRef, string) (bool, error)
+tally: method (*Service) PastDuePolicy() PastDuePolicy
+tally: method (*Service) Pause(context.Context, BillableRef, time.Time, ...CallOption) (Subscription, error)
+tally: method (*Service) Portal(context.Context, BillableRef, string) (Redirect, error)
+tally: method (*Service) PreviewSwap(context.Context, BillableRef, string, ...CallOption) (InvoicePreview, error)
+tally: method (*Service) ProcessWebhookEvent(context.Context, string) error
+tally: method (*Service) Provider() Provider
+tally: method (*Service) Reconcile(context.Context, time.Time) (ReconcileReport, error)
+tally: method (*Service) Refund(context.Context, string, Money, string, string, ...CallOption) (Refund, error)
+tally: method (*Service) ReplayWebhookEvent(context.Context, string, string) error
+tally: method (*Service) ReportUsage(context.Context, BillableRef, string, int64, ...CallOption) error
+tally: method (*Service) Resolve(context.Context, BillableRef) (Billable, error)
+tally: method (*Service) Resume(context.Context, BillableRef, ...CallOption) (Subscription, error)
+tally: method (*Service) StartGenericTrial(context.Context, BillableRef, string, int) (GenericTrial, error)
+tally: method (*Service) Store() Store
+tally: method (*Service) Subscribe(context.Context, BillableRef, string, ...CallOption) (Subscription, error)
+tally: method (*Service) Subscribed(context.Context, BillableRef) (bool, error)
+tally: method (*Service) Subscriptions(context.Context, BillableRef) ([]Subscription, error)
+tally: method (*Service) Swap(context.Context, BillableRef, string, ...CallOption) (Subscription, error)
+tally: method (*Service) SyncCatalog(context.Context, bool) (SyncPlan, error)
+tally: method (*Service) SyncCheckout(context.Context, string) (Subscription, error)
+tally: method (*Service) SyncSubscription(context.Context, string) (Subscription, error)
+tally: method (*Service) Unpause(context.Context, BillableRef, ...CallOption) (Subscription, error)
+tally: method (*Service) UpdateQuantity(context.Context, BillableRef, int64, ...CallOption) (Subscription, error)
+tally: method (*Service) UsageSummary(context.Context, BillableRef, string, time.Time, time.Time) (UsageSummary, error)
+tally: method (*Service) WebhookHandler() net/http.Handler
+tally: method (*Subscription) Comped(time.Time) bool
+tally: method (*Subscription) Ended(time.Time) bool
+tally: method (*Subscription) Incomplete() bool
+tally: method (*Subscription) OnGracePeriod(time.Time) bool
+tally: method (*Subscription) OnTrial(time.Time) bool
+tally: method (*Subscription) PastDue() bool
+tally: method (*Subscription) Recurring(time.Time) bool
+tally: method (*Subscription) Valid(time.Time, PastDuePolicy) bool
+tally: method (ActionRequiredEvent) EventName() string
+tally: method (BillableRef) IsZero() bool
+tally: method (BillableRef) String() string
+tally: method (Canceled) EventName() string
+tally: method (Comped) EventName() string
+tally: method (CreditEvent) BillableRef() BillableRef
+tally: method (CreditsDebited) EventName() string
+tally: method (CreditsGranted) EventName() string
+tally: method (CreditsLowBalance) EventName() string
+tally: method (Ended) EventName() string
+tally: method (GenericTrial) Active(time.Time) bool
+tally: method (InvoiceEvent) BillableRef() BillableRef
+tally: method (InvoicePaid) EventName() string
+tally: method (InvoicePaymentFailed) EventName() string
+tally: method (Metrics) ChurnRateBP() int
+tally: method (Money) Add(Money) (Money, error)
+tally: method (Money) Format() string
+tally: method (Money) IsZero() bool
+tally: method (Money) Mul(int64) Money
+tally: method (Money) String() string
+tally: method (PastDuePolicy) Grace() time.Duration
+tally: method (PaymentFailed) EventName() string
+tally: method (QuantityChanged) EventName() string
+tally: method (Refunded) EventName() string
+tally: method (Resumed) EventName() string
+tally: method (Status) Ended() bool
+tally: method (Subscription) Clone() Subscription
+tally: method (SubscriptionEvent) BillableRef() BillableRef
+tally: method (SubscriptionStarted) EventName() string
+tally: method (Swapped) EventName() string
+tally: method (TrialWillEnd) EventName() string
+tally: type ActionRequired struct
+tally: type ActionRequiredEvent struct
+tally: type Address struct
+tally: type Authorizer func(context.Context, BillableRef) error
+tally: type Banner struct
+tally: type BannerTone string
+tally: type Billable interface
+tally: type BillableRef struct
+tally: type BillingAddresser interface
+tally: type BillingLocaler interface
+tally: type CallOption func(*callConfig)
+tally: type Canceled struct
+tally: type Catalog struct
+tally: type CatalogSyncer interface
+tally: type CheckoutItem struct
+tally: type CheckoutMode string
+tally: type CheckoutRequest struct
+tally: type CheckoutResult struct
+tally: type Comped struct
+tally: type CreateSubscription struct
+tally: type CreditDebitParams struct
+tally: type CreditEntry struct
+tally: type CreditEvent struct
+tally: type CreditGrantParams struct
+tally: type CreditStore interface
+tally: type CreditsDebited struct
+tally: type CreditsGranted struct
+tally: type CreditsLowBalance struct
+tally: type CustomAmount struct
+tally: type Customer struct
+tally: type CustomerQuery struct
+tally: type DecodedEvent struct
+tally: type Discount struct
+tally: type Dispatcher func(context.Context, any, EventRef) error
+tally: type DomainEvent interface
+tally: type EligibilityFunc func(context.Context, Billable, *PlanDef) error
+tally: type Ended struct
+tally: type EventRef struct
+tally: type GenericTrial struct
+tally: type Interval string
+tally: type Invoice struct
+tally: type InvoiceEvent struct
+tally: type InvoiceLine struct
+tally: type InvoicePaid struct
+tally: type InvoicePaymentFailed struct
+tally: type InvoicePreview struct
+tally: type InvoiceQuery struct
+tally: type InvoiceStatus string
+tally: type Invoicer interface
+tally: type KindDef struct
+tally: type KindOption func(*KindDef)
+tally: type Lens string
+tally: type Listener func(context.Context, any, DomainEvent) error
+tally: type MeterEvent struct
+tally: type Meterer interface
+tally: type Metrics struct
+tally: type MetricsQuery struct
+tally: type Money struct
+tally: type ObjectType string
+tally: type Option func(*Service)
+tally: type Page struct
+tally: type PastDuePolicy struct
+tally: type Pauser interface
+tally: type PaymentFailed struct
+tally: type PaymentMethod struct
+tally: type PaymentMethods interface
+tally: type PlanCount struct
+tally: type PlanDef struct
+tally: type PlanOption interface
+tally: type PriceDef struct
+tally: type PriceMapping struct
+tally: type PriceOption interface
+tally: type Proration string
+tally: type Provider interface
+tally: type ProviderCheckout struct
+tally: type ProviderName string
+tally: type QuantityChanged struct
+tally: type ReconcileReport struct
+tally: type Redirect struct
+tally: type RefFunc func(*net/http.Request) (BillableRef, bool)
+tally: type Refund struct
+tally: type RefundRequest struct
+tally: type Refunded struct
+tally: type Refunder interface
+tally: type Resolver func(context.Context, BillableRef) (Billable, error)
+tally: type Resumed struct
+tally: type Service struct
+tally: type Status string
+tally: type Store interface
+tally: type Subscription struct
+tally: type SubscriptionEvent struct
+tally: type SubscriptionItem struct
+tally: type SubscriptionLister interface
+tally: type SubscriptionManager interface
+tally: type SubscriptionPrice struct
+tally: type SubscriptionQuery struct
+tally: type SubscriptionStarted struct
+tally: type SwapRequest struct
+tally: type Swapped struct
+tally: type SyncAction struct
+tally: type SyncActionKind string
+tally: type SyncOptions struct
+tally: type SyncPlan struct
+tally: type TrialWillEnd struct
+tally: type UsageQuery struct
+tally: type UsageRecord struct
+tally: type UsageSummary struct
+tally: type WebhookDecoder interface
+tally: type WebhookEvent struct
+tally: type WebhookEventQuery struct
+tally: var ErrAlreadySubscribed error
+tally: var ErrBadSignature error
+tally: var ErrCardDeclined error
+tally: var ErrCreditAmount error
+tally: var ErrForbidden error
+tally: var ErrIneligible error
+tally: var ErrInsufficientCredits error
+tally: var ErrNoSubscription error
+tally: var ErrNotFound error
+tally: var ErrNotOnGracePeriod error
+tally: var ErrPriceNotSynced error
+tally: var ErrQuantity error
+tally: var ErrRefundTooLarge error
+tally: var ErrTrialUsed error
+tally: var ErrUnknownKind error
+tally: var ErrUnknownPlan error
+tally: var ErrUnsupported error
+tally: var PastDueAllow PastDuePolicy
+tally: var PastDueBlock PastDuePolicy
