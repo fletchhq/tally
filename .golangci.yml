@@ -1,0 +1,130 @@
+# Google Go Style Guide (google.github.io/styleguide/go) with two carve-outs:
+#
+#  1. Doc comments are required on exported library API only. Unexported code,
+#     commands, examples, benchmarks, internal packages, and tests carry
+#     comments only for a non-obvious "why".
+#  2. Repo idioms stay: functional options (With...), the subsystem plugin
+#     interfaces, and exported names frozen by testdata/api_freeze.txt.
+#
+# scripts/lint.sh runs this over every go.work module, examples/admin, and
+# examples/multisite with CGO_ENABLED=0; CI pins the same golangci-lint
+# version.
+version: "2"
+
+run:
+  timeout: 10m
+  tests: true
+
+linters:
+  default: none
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - misspell
+    - revive
+    - staticcheck
+    - thelper
+    - unused
+  settings:
+    errcheck:
+      exclude-functions:
+        # Deferred rollback after a successful Commit returns sql.ErrTxDone;
+        # the commit error is the one that matters.
+        - (*database/sql.Tx).Rollback
+        - (github.com/jackc/pgx/v5.Tx).Rollback
+        # CloseNow is Close without the handshake; same policy as Close.
+        - (*github.com/coder/websocket.Conn).CloseNow
+    staticcheck:
+      checks:
+        - all
+        # Quick fixes are editor refactoring suggestions, not style rules.
+        - -QF*
+    revive:
+      rules:
+        - name: indent-error-flow
+        - name: superfluous-else
+        - name: receiver-naming
+        - name: error-strings
+        - name: error-return
+        - name: context-as-argument
+          arguments:
+            - allowTypesBefore: "*testing.T,testing.TB,*testing.B"
+        - name: exported
+          arguments:
+            # Existing exported names are frozen (testdata/api_freeze.txt) and
+            # cannot be renamed; new stutter is caught in review.
+            - disableStutteringCheck
+    misspell:
+      # No locale: the codebase spells British English ("cancelled" is also
+      # a frozen quiver.JobState value). Real typos are still caught.
+      ignore-rules:
+        # LSP and template tests misspell a field on purpose to get a diagnostic.
+        - nmae
+    thelper:
+      # Google style asks helpers to call t.Helper(); it does not fix the
+      # parameter name or position.
+      test:
+        first: false
+        name: false
+      tb:
+        first: false
+        name: false
+      benchmark:
+        first: false
+        name: false
+      fuzz:
+        first: false
+        name: false
+  exclusions:
+    generated: strict
+    presets:
+      # Unchecked Close, Flush, os.Remove(All), os.(Un)Setenv and fmt print
+      # results: best-effort cleanup and terminal/response output with no
+      # recovery path.
+      - std-error-handling
+    paths:
+      - ".*_crest\\.go$"
+      - ".*_gen\\.go$"
+      - ".*_bind\\.go$"
+    rules:
+      # Carve-out 1: doc comments are for exported library API.
+      - path: "(^|/)(cmd|examples|bench|internal|testdata)/|_test\\.go$"
+        linters:
+          - revive
+        text: "^exported: "
+      - path: "(^|/)(cmd|examples|bench|internal|testdata)/|_test\\.go$"
+        linters:
+          - staticcheck
+        text: "^ST1000:"
+      # A bare receive from an error channel waits for a goroutine to finish;
+      # S1005 forbids the `_ =` errcheck would want.
+      - linters:
+          - errcheck
+        source: "^\\s*(case )?<-[A-Za-z_][A-Za-z0-9_.]*:?$"
+      # Only the libvips build (cgo, see the images-vips CI job) calls these;
+      # lint runs with CGO_ENABLED=0.
+      - path: "^images/vips/vips\\.go$"
+        linters:
+          - unused
+      # The wrapper forwards to whatever a database/sql driver implements,
+      # including the pre-context interfaces.
+      - path: "^data/observe\\.go$"
+        linters:
+          - staticcheck
+        text: "^SA1019:"
+      # Drives the server with the x/net HTTP/2 client's frame-level API.
+      - path: "^httpengine/h2_test\\.go$"
+        linters:
+          - staticcheck
+        text: "^SA1019: .*golang.org/x/net/http2"
+
+formatters:
+  enable:
+    - gofmt
+  exclusions:
+    generated: strict
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
