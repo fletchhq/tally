@@ -13,6 +13,9 @@ const (
 	tallyMod = "github.com/fletchhq/tally"
 	// fletchPin is the one Fletch version every tally sub-module builds against.
 	fletchPin = "v0.2.1-0.20261205130124-ef193bd5a716"
+	sightMod  = "github.com/fletchhq/sight"
+	// sightPin is the Sight commit tally/sight builds against.
+	sightPin = "v0.0.0-20261205130500-4b2fa21bc27f"
 )
 
 func goOut(t *testing.T, dir string, args ...string) string {
@@ -114,6 +117,49 @@ func TestModuleGraph(t *testing.T) {
 			if m.dir == "." {
 				if mods := strings.Fields(goOut(t, m.dir, "list", "-m", "-f", "{{.Path}}", "all")); !slices.Equal(mods, []string{self}) {
 					t.Errorf("%s requires other modules: %v", self, mods)
+				}
+			}
+		})
+	}
+}
+
+// TestBillingUIDependsOnlyOnLeaves enforces the billing UI rules: portal and
+// sight never link each other, a provider adapter, or the root Fletch
+// meta-module; they build against pinned Fletch leaves (and pinned Sight),
+// and replace nothing but tally => ..
+func TestBillingUIDependsOnlyOnLeaves(t *testing.T) {
+	providers := []string{tallyMod + "/stripe", tallyMod + "/paddle", "github.com/stripe/", "github.com/paddle", "github.com/PaddleHQ/"}
+	for _, m := range []struct{ dir, other string }{
+		{"portal", tallyMod + "/sight"},
+		{"sight", tallyMod + "/portal"},
+	} {
+		t.Run(m.dir, func(t *testing.T) {
+			var mod goMod
+			if err := json.Unmarshal([]byte(goOut(t, m.dir, "mod", "edit", "-json")), &mod); err != nil {
+				t.Fatal(err)
+			}
+			self := mod.Module.Path
+			for _, r := range mod.Require {
+				switch {
+				case strings.HasPrefix(r.Path, "github.com/fletchhq/fletch") && r.Version != fletchPin:
+					t.Errorf("%s requires %s@%s, want %s", self, r.Path, r.Version, fletchPin)
+				case r.Path == sightMod && r.Version != sightPin:
+					t.Errorf("%s requires %s@%s, want %s", self, r.Path, r.Version, sightPin)
+				}
+			}
+			for _, r := range mod.Replace {
+				if r.Old.Path != tallyMod || r.New.Path != ".." || r.New.Version != "" {
+					t.Errorf("%s has replace %s => %s %s; only %s => .. is allowed", self, r.Old.Path, r.New.Path, r.New.Version, tallyMod)
+				}
+			}
+			for _, dep := range depModules(t, m.dir, true) {
+				switch {
+				case dep == m.other:
+					t.Errorf("%s links %s", self, dep)
+				case dep == "github.com/fletchhq/fletch":
+					t.Errorf("%s links the root Fletch meta-module", self)
+				case slices.ContainsFunc(providers, func(p string) bool { return strings.HasPrefix(dep, p) }):
+					t.Errorf("%s links provider module %s", self, dep)
 				}
 			}
 		})
