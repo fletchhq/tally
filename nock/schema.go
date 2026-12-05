@@ -8,6 +8,7 @@ import (
 	"embed"
 	"fmt"
 	"io/fs"
+	"slices"
 
 	nockdb "github.com/fletchhq/fletch/nock"
 	"github.com/fletchhq/fletch/nock/diff"
@@ -15,7 +16,37 @@ import (
 )
 
 // Tables returns the billing tables, in foreign key order.
-func Tables() []*schema.TableDef {
+func Tables() []*schema.TableDef { return append(billingTables(), creditTables()...) }
+
+// migrationSteps are the embedded migrations, oldest first, with the tables
+// each one adds.
+var migrationSteps = []struct {
+	file   string
+	tables func() []*schema.TableDef
+}{
+	{"20261205000000_tally_billing.sql", billingTables},
+	{"20261205000001_tally_credits.sql", creditTables},
+}
+
+func creditTables() []*schema.TableDef {
+	return []*schema.TableDef{
+		schema.Table("billing_credit_ledger",
+			schema.Col("id").UUID().PrimaryKey(),
+			schema.Col("billable_type").Text().NotNull(),
+			schema.Col("billable_id").Text().NotNull(),
+			schema.Col("seq").BigInt().NotNull(),
+			schema.Col("delta").BigInt().NotNull(),
+			schema.Col("balance_after").BigInt().NotNull(),
+			schema.Col("reason").Text().NotNull(),
+			schema.Col("ref").Text().NotNull(),
+			schema.Col("idempotency_key").Text().Unique(),
+			schema.Col("expires_at").Timestamptz(),
+			schema.Col("created_at").Timestamptz().NotNull(),
+		).Unique("billable_type", "billable_id", "seq"),
+	}
+}
+
+func billingTables() []*schema.TableDef {
 	return []*schema.TableDef{
 		schema.Table("billing_customers",
 			schema.Col("id").UUID().PrimaryKey(),
@@ -163,17 +194,42 @@ func Migrations(d nockdb.Dialect) (fs.FS, error) {
 	return nil, fmt.Errorf("tally/nock: unsupported dialect %q", d)
 }
 
-// GenerateMigration renders the billing tables as one migration for a
-// dialect, with the Nock differ. The embedded migrations are this output;
-// a test keeps them in step.
+// GenerateMigration renders all the billing tables as one migration for a
+// dialect, with the Nock differ: what the embedded migrations add up to.
 func GenerateMigration(d nockdb.Dialect) ([]byte, error) {
-	next := &diff.Schema{}
-	for _, t := range Tables() {
-		next.Tables = append(next.Tables, t.Spec())
+	return generate(d, nil, Tables())
+}
+
+func generate(d nockdb.Dialect, prev, next []*schema.TableDef) ([]byte, error) {
+	spec := func(tables []*schema.TableDef) *diff.Schema {
+		if tables == nil {
+			return nil
+		}
+		s := &diff.Schema{}
+		for _, t := range tables {
+			s.Tables = append(s.Tables, t.Spec())
+		}
+		return s
 	}
-	res, err := diff.Generate(nil, next, diff.Options{Dialect: diff.Dialect(d)})
+	res, err := diff.Generate(spec(prev), spec(next), diff.Options{Dialect: diff.Dialect(d)})
 	if err != nil {
 		return nil, err
 	}
 	return res.File(), nil
+}
+
+// generateSteps renders each embedded migration from the tables of its
+// step, keyed by file name; a test keeps the files in step.
+func generateSteps(d nockdb.Dialect) (map[string][]byte, error) {
+	out := map[string][]byte{}
+	var prev []*schema.TableDef
+	for _, st := range migrationSteps {
+		next := append(slices.Clone(prev), st.tables()...)
+		b, err := generate(d, prev, next)
+		if err != nil {
+			return nil, err
+		}
+		out[st.file], prev = b, next
+	}
+	return out, nil
 }
