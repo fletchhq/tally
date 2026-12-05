@@ -1,6 +1,6 @@
 # tally
 
-Fletch's unified billing toolkit: Cashier (subscriptions, invoices, entitlements), Spark (usage metering and credits), and the Sight plugin (billing analytics). Pure Go, `CGO_ENABLED=0`, stdlib-only, usable with or without [Fletch](https://github.com/fletchhq/fletch).
+Fletch's unified billing toolkit: Cashier (subscriptions, invoices, meters, and entitlements), Spark (self-serve customer billing portal), and the Sight plugin (operator billing dashboard: KPIs, customers, subscriptions, audited actions). Pure Go, `CGO_ENABLED=0`, stdlib-only, usable with or without [Fletch](https://github.com/fletchhq/fletch).
 
 The first piece is the Stripe client, extracted from Fletch's `billing/stripe`:
 
@@ -34,6 +34,10 @@ GOWORK=off CGO_ENABLED=0 go test -race ./...
 (cd stripe && GOWORK=off CGO_ENABLED=0 go test -race ./...)
 scripts/lint.sh   # golangci-lint v2.15.0
 ```
+
+## Docs & agent skills
+
+When `github.com/fletchhq/tally` is in a Fletch app's `go.mod`, `fletch ax sync` and `fletch docs` automatically discover and sync its `docs/` and `skills/`.
 
 ## License
 
