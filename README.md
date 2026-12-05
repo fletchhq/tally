@@ -22,18 +22,27 @@ mux.Handle("POST /stripe/webhook", stripe.Webhook(secret, handleEvent))
 
 | Module | Purpose |
 | --- | --- |
-| `github.com/fletchhq/tally` | Root module; home of Cashier, Spark, and Sight as they land |
-| `github.com/fletchhq/tally/stripe` | Stripe client: Checkout, Billing Portal, signed webhooks, idempotency keys |
+| `github.com/fletchhq/tally` | The billing engine: catalog, subscriptions, entitlements, webhooks, metered usage, prepaid credits ledger; `tallytest` fakes and contracts. Stdlib-only; its API is frozen by `testdata/api_freeze.txt` |
+| `github.com/fletchhq/tally/stripe` | Stripe driver: flexible billing, Checkout, Billing Portal, meters, signed webhooks |
+| `github.com/fletchhq/tally/paddle` | Paddle Billing v2 (merchant of record) driver |
+| `github.com/fletchhq/tally/nock` | `tally.Store` and `tally.CreditStore` on SQLite and Postgres with Fletch's Nock |
+| `github.com/fletchhq/tally/quiver` | Background webhook processing with Fletch's Quiver |
+| `github.com/fletchhq/tally/portal` | Self-serve customer billing portal |
+| `github.com/fletchhq/tally/sight` | Sight admin plugin: KPIs and audited billing actions |
+| `github.com/fletchhq/tally/examples/saas` | A runnable app wiring all of it, and the Stripe/Paddle Swap Test |
 
-Each module is standalone with zero third-party dependencies. See [docs/stripe.md](docs/stripe.md) and [skills/tally/SKILL.md](skills/tally/SKILL.md).
+The root module and the provider drivers have zero third-party dependencies. See [docs/stripe.md](docs/stripe.md), [examples/saas](examples/saas/README.md), and [skills/tally/SKILL.md](skills/tally/SKILL.md).
 
 ## Development
 
 ```sh
-GOWORK=off CGO_ENABLED=0 go test -race ./...
-(cd stripe && GOWORK=off CGO_ENABLED=0 go test -race ./...)
+for m in . stripe paddle nock quiver portal sight examples/saas; do
+  (cd $m && GOWORK=off CGO_ENABLED=0 go test -race ./...)
+done
 scripts/lint.sh   # golangci-lint v2.15.0
 ```
+
+Set `FLETCH_TEST_POSTGRES_URL` (an admin URL) to run the `nock` store contract on Postgres as well as SQLite.
 
 ## Docs & agent skills
 
