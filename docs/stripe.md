@@ -1,87 +1,76 @@
-# Stripe
+# Stripe Provider (`github.com/fletchhq/tally/stripe`)
 
-`github.com/fletchhq/tally/stripe` is a small pure-Go Stripe helper: Checkout and Billing Portal sessions, signed webhook verification with a replay window, and idempotency keys. It talks to the REST API over `net/http` and depends only on the standard library. It is not a full SDK; reach other endpoints with `Client.Do`.
+`github.com/fletchhq/tally/stripe` is a pure-Go Stripe provider depending only on the Go standard library and `github.com/fletchhq/tally`. It does not import `stripe-go`.
 
-```go
-import "github.com/fletchhq/tally/stripe"
-```
+## Defaults and security behavior
 
-## Client
+| Constant | Value |
+| --- | --- |
+| `DefaultAPIVersion` | `"2025-11-17.clover"` |
+| `DefaultBaseURL` | `"https://api.stripe.com"` |
+| `DefaultTolerance` | `5 * time.Minute` |
+| `MaxWebhookBody` | `1 << 20` (1 MiB) |
 
-```go
-c := stripe.New(os.Getenv("STRIPE_SECRET_KEY"))
-```
+The HTTP client created by `stripe.New`:
 
-Options: `stripe.BaseURL(url)` (point tests at an `httptest` server), `stripe.APIVersion(v)` (default `stripe.DefaultAPIVersion`), and `stripe.HTTPClient(h)`. Printing a `*Client` redacts the key.
+- Redacts the secret key in `String()` so logs and `%v` formatting never leak credentials.
+- Refuses HTTP redirects so API keys are never forwarded to another host.
 
-Every call takes optional `RequestOption`s: `stripe.WithIdempotencyKey(key)` and `stripe.WithStripeAccount(id)` for Connect. Use `stripe.NewIdempotencyKey()` for a random key or `stripe.IdempotencyKeyFor(orderID, "checkout")` for one that repeats when a request is retried after a crash.
-
-Failures are `*stripe.Error` (status, code, message); `Retryable()` is true for 429 and 5xx.
-
-For endpoints without a helper, build a body with `stripe.NewForm().Set("a[b]", v)` and call:
+## Setup
 
 ```go
-var out struct{ ID string `json:"id"` }
-err := c.Do(ctx, http.MethodPost, "/v1/customers", stripe.NewForm().Set("email", email), &out)
+client := stripe.New(
+	os.Getenv("STRIPE_SECRET_KEY"),
+	stripe.BaseURL(stripe.DefaultBaseURL),
+	stripe.APIVersion(stripe.DefaultAPIVersion),
+	stripe.HTTPClient(customHTTPClient),
+)
+
+provider := stripe.NewProvider(client, os.Getenv("STRIPE_WEBHOOK_SECRET"))
 ```
 
-## Checkout
+Pass `provider` directly to `tally.New(provider, store, ...)`.
 
-```go
-s, err := c.CreateCheckoutSession(ctx, stripe.CheckoutParams{
-	Mode:       "subscription",
-	SuccessURL: "https://app.example.com/billing/success?session={CHECKOUT_SESSION_ID}",
-	CancelURL:  "https://app.example.com/billing",
-	LineItems:  []stripe.LineItem{{Price: "price_123", Quantity: 1}},
-	CustomerEmail:     user.Email,
-	ClientReferenceID: user.ID,
-}, stripe.WithIdempotencyKey(stripe.IdempotencyKeyFor(user.ID, "checkout")))
-if err != nil { /* ... */ }
-http.Redirect(w, r, s.URL, http.StatusSeeOther)
-```
+## Flexible billing and metering
 
-`Mode` is `payment`, `subscription`, or `setup`. A `LineItem` is either an existing `Price` or ad-hoc price data (`Name`, `Currency`, `UnitAmount`, optional `Recurring`). `SubscriptionMetadata` is copied onto the created subscription.
+The provider targets Stripe's flexible billing model (`BillingMode: "flexible"`), matching `2025-11-17.clover`:
 
-## Billing Portal
+- **Metered plan swaps** add the new subscription item and delete the old item. Tally never sends `clear_usage`.
+- **Swap previews** call `/v1/invoices/create_preview`.
+- **Usage metering** uses `/v1/billing/meters` and `/v1/billing/meter_events`. Stripe removed legacy subscription item usage records in `2025-03-31.basil`; Tally does not call those endpoints.
 
-```go
-p, err := c.CreatePortalSession(ctx, stripe.PortalParams{
-	Customer:  customerID,
-	ReturnURL: "https://app.example.com/billing",
-})
-http.Redirect(w, r, p.URL, http.StatusSeeOther)
-```
+## Supported capabilities
 
-`Customer` is required; `Configuration` and `Locale` are optional.
+- **Checkout:** `CheckoutParams` supports recurring plans, seats, `CustomUnitAmount` (pay-what-you-want), `TaxIDCollection`, and `Discounts`.
+- **Billing Portal:** `CreatePortalSession` opens Stripe's hosted customer portal for card updates and billing details.
+- **Subscriptions:** create, swap, preview swap, seat quantity updates, cancel at period end or immediately, resume, pause/unpause, and sync.
+- **Invoices:** list invoices and surface Stripe's hosted invoice PDFs.
+- **Refunds:** full and partial refunds in integer minor units.
+- **Catalog sync:** syncs `tally.Catalog` plans, add-ons, and versioned prices to Stripe Products and Prices (`svc.SyncCatalog`).
 
 ## Webhooks
 
-```go
-mux.Handle("POST /stripe/webhook", stripe.Webhook(secret, func(ctx context.Context, e stripe.Event) error {
-	switch e.Type {
-	case "checkout.session.completed":
-		var s stripe.CheckoutSession
-		if err := json.Unmarshal(e.Data.Object, &s); err != nil {
-			return err
-		}
-		return fulfil(ctx, e.ID, s)
-	}
-	return nil
-}))
-```
+Wire `svc.WebhookHandler()` directly into your HTTP router when using `tally.Service`. For standalone verification or custom handlers, the package exports:
 
-`Webhook` reads the raw body (413 over `stripe.MaxWebhookBody`, 1 MiB), verifies the `Stripe-Signature` header (400 on failure), and calls your function. A returned error becomes a 500 so Stripe retries. Stripe can deliver an event more than once, so make the function idempotent on `Event.ID`.
+- `stripe.Webhook(secret, fn)` — `http.Handler` that enforces `MaxWebhookBody`, verifies signatures, and invokes `fn`.
+- `stripe.VerifySignature` — validates the `Stripe-Signature` header within `DefaultTolerance` (5 minutes).
+- `stripe.ConstructEvent` — verifies and decodes a Stripe event payload.
+- `stripe.SignPayload` — generates valid `Stripe-Signature` headers in tests.
 
-Outside HTTP, `stripe.ConstructEvent(payload, header, secret)` verifies and decodes, and `stripe.VerifySignature` only verifies. Both check the HMAC-SHA256 in constant time and reject timestamps outside `stripe.DefaultTolerance` (5 minutes; tune with `VerifyOptions`). The errors are `ErrNoSignature`, `ErrBadSignature`, and `ErrStale`. Always pass the exact bytes received, not re-encoded JSON.
+Always route webhooks through `tally/quiver` (or an async dispatcher) in production so Stripe receives a fast `2xx` response and retries remain idempotent.
 
-## Testing
+## Escape hatch (`Client.Do` + `NewForm`)
 
-`stripe.SignPayload(payload, secret, time.Now())` returns a valid `Stripe-Signature` value:
+When you need a Stripe endpoint outside Tally's provider interface, call it directly through the configured client:
 
 ```go
-body := []byte(`{"id":"evt_1","type":"invoice.paid","data":{"object":{}}}`)
-req := httptest.NewRequest(http.MethodPost, "/stripe/webhook", bytes.NewReader(body))
-req.Header.Set("Stripe-Signature", stripe.SignPayload(body, "whsec_test", time.Now()))
+form := stripe.NewForm()
+form.Set("customer", customerID)
+err := client.Do(ctx, http.MethodPost, "/v1/customer_sessions", form, &out)
 ```
 
-For client calls, give `stripe.New` a `stripe.BaseURL(srv.URL)` pointing at an `httptest.Server`.
+`Client.Do` applies the configured API version, authentication header, redirect refusal, and error decoding.
+
+## Swapping to Paddle
+
+Your application code, `tally/portal`, and `tally/sight` stay unchanged if you move from Stripe to Paddle. See `examples/saas/swap_test.go` for a verified config-only swap between both providers.
