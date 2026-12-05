@@ -1,0 +1,8 @@
+<div class="hosted" class:hosted-wide={h.H.Wide}>
+  {if h.H.Href != ""}
+  <a class={"btn btn-secondary btn-hosted tone-" + h.H.Tone} href={h.H.Href} rel="noopener noreferrer">{h.H.Label}<span class="arrow" aria-hidden="true">↗</span></a>
+  {else}
+  <form method="post" action={h.H.Action} class="hosted-form"><input type="hidden" name="_csrf" value={h.H.CSRF}><button type="submit" class={"btn btn-secondary btn-hosted tone-" + h.H.Tone}>{h.H.Label}<span class="arrow" aria-hidden="true">↗</span></button></form>
+  {/if}
+  {if h.H.Caption != ""}<p class="hosted-caption"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>{h.H.Caption}</p>{/if}
+</div>

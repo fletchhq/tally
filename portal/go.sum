@@ -1,0 +1,12 @@
+github.com/fletchhq/fletch/alpine v0.2.1-0.20261205130124-ef193bd5a716 h1:B0hg/771ByQJQrL5mx/LwO+kE3J9oxn4dd4j9fCdwdA=
+github.com/fletchhq/fletch/alpine v0.2.1-0.20261205130124-ef193bd5a716/go.mod h1:NDXtXDnKOhDIPuiw1dAor2x6hAj/P0YQFenBDvH6hUM=
+github.com/fletchhq/fletch/auth v0.2.1-0.20261205130124-ef193bd5a716 h1:VKjRYTaXn/ahhkiVVwkaG73K2Q4kn+R/YJz1KaovrK8=
+github.com/fletchhq/fletch/auth v0.2.1-0.20261205130124-ef193bd5a716/go.mod h1:+qnRf27ExfK/3TLXeLtEkvcJRcylitj++VB8TI2utnk=
+github.com/fletchhq/fletch/crest v0.2.1-0.20261205130124-ef193bd5a716 h1:MiE9pEkZpUGpaerRSeTXiGw54eTyot8WYx0Y5a1xAyY=
+github.com/fletchhq/fletch/crest v0.2.1-0.20261205130124-ef193bd5a716/go.mod h1:HU12tbHfDDDYVx41u6nx4WA0bgVhR8CSxsU6yxn6j/c=
+github.com/fletchhq/fletch/router v0.2.1-0.20261205130124-ef193bd5a716 h1:4TeMIqiiDiI4oV42nKmLrxdiueeThdi/o1KwZ381v8M=
+github.com/fletchhq/fletch/router v0.2.1-0.20261205130124-ef193bd5a716/go.mod h1:741qhuU2tA9kux8evSVqZT3/FQ4qCga8Ybh68tg8f64=
+golang.org/x/crypto v0.59.0 h1:xS2jhqYbzNrpvkWP2YTDf4TJwBy3ykR03i8vFDxEc7c=
+golang.org/x/crypto v0.59.0/go.mod h1:veDyUwATGs3c+vN3VfTbzViMGXeTBk3WyhBOkn+F/4U=
+golang.org/x/sys v0.50.0 h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs=
+golang.org/x/sys v0.50.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=

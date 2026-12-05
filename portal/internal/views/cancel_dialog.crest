@@ -1,0 +1,23 @@
+<div class="modal-layer" x-data="tallyModal" data-name="cancel" data-open={c.M.Open} hidden?={!c.M.Open} x-bind:hidden="hidden" x-on:tally-open.window="onOpen" x-on:keydown.escape.window="close">
+  <div class="modal sheet" role="dialog" aria-modal="true" aria-labelledby="cancel-title">
+    <header class="modal-head">
+      <div><h2 class="modal-title" id="cancel-title">Cancel your {c.M.Plan} subscription</h2><p class="modal-sub">{c.M.Entity}</p></div>
+      <a class="icon-btn" href={c.M.BackHref} aria-label="Close" x-on:click.prevent="close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></a>
+    </header>
+    <form method="post" action={c.M.Action}>
+      <input type="hidden" name="_csrf" value={c.M.CSRF}>
+      <div class="modal-body">
+        <div class="callout callout-ok">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          <div><p class="callout-title">You keep full access until <span class="mono">{c.M.AccessEnd}</span></p><p class="callout-text">That is the end of the period you have already paid for — <span class="mono">{c.M.DaysLeft}</span> from now. Nothing more is charged, and you can resume any time before then with the same plan, price and seats.</p></div>
+        </div>
+        <p class="list-head">What happens on {c.M.EndDay}</p>
+        <ul class="bullets">{for i, t := range c.M.Bullets key i}<li>{t}</li>{/for}</ul>
+      </div>
+      <footer class="modal-foot">
+        <a class="btn btn-secondary" href={c.M.BackHref} x-on:click.prevent="close">Never mind</a>
+        <button type="submit" class="btn btn-danger">Cancel at period end</button>
+      </footer>
+    </form>
+  </div>
+</div>

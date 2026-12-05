@@ -1,0 +1,107 @@
+<div class="picker-wrap" x-data="tallyInterval" data-yearly={p.Yearly}>
+  <div class="picker-bar">
+    <div class="toggle" role="group" aria-label="Billing interval">
+      <a class="toggle-opt" href={p.MonthlyHref} aria-current?={!p.Yearly} x-bind:aria-current="monthlyCurrent" x-on:click.prevent="setMonthly">Monthly</a>
+      <a class="toggle-opt" href={p.YearlyHref} aria-current?={p.Yearly} x-bind:aria-current="yearlyCurrent" x-on:click.prevent="setYearly">Yearly</a>
+    </div>
+    {if p.Saves != ""}<span class="pill tone-ok">{p.Saves}</span>{/if}
+  </div>
+  {if p.PastDue}<div class="callout callout-danger"><p>Plan and seat changes are off while a payment is past due. Pay the open invoice from the overview first.</p></div>{/if}
+  <div class="card picker">
+    <table class="compare">
+      <thead>
+        <tr>
+          <th scope="col" class="compare-corner"><span class="sr">Feature</span></th>
+          {for _, c := range p.Columns key c.Key}
+          <th scope="col" class="lane" class:lane-current={c.Current}>
+            <p class="eyebrow lane-name">{c.Name}{if c.Current} <span class="pill pill-ink">Current</span>{else if c.Popular} <span class="pill tone-neutral">Popular</span>{/if}</p>
+            <p class="lane-price"><span class="mono price" x-bind:hidden="yearly" hidden?={p.Yearly}>{c.Monthly}</span><span class="mono price" x-bind:hidden="monthly" hidden?={!p.Yearly}>{c.Yearly}</span><span class="lane-per"><span x-bind:hidden="yearly" hidden?={p.Yearly}>/ mo</span><span x-bind:hidden="monthly" hidden?={!p.Yearly}>/ yr</span>{c.Per}</span></p>
+            {if c.Trial != ""}<p class="lane-trial">{c.Trial}</p>{/if}
+            {if c.CTAKind == "current"}<span class="btn btn-ghost-dashed btn-block" aria-disabled="true">Your plan</span>
+            {else if c.CTAKind == "off"}<span class="btn btn-disabled btn-block" aria-disabled="true">{c.CTA}</span>
+            {else if c.CTAKind == "hosted"}{if c.Hosted != nil}<HostedButton h={*c.Hosted} />{/if}
+            {else if c.CTAKind == "checkout"}
+            <div class="hosted">
+              <form method="post" action={c.Action}>
+                <input type="hidden" name="_csrf" value={c.CSRF}>
+                <input type="hidden" name="plan" value={c.Key}>
+                <input type="hidden" name="interval" value={p.interval()} x-bind:value="interval">
+                {if c.Seats > 0}<input type="hidden" name="seats" value={c.Seats}>{/if}
+                <button type="submit" class="btn btn-secondary btn-hosted btn-block">{c.CTA}<span class="arrow" aria-hidden="true">↗</span></button>
+              </form>
+              <p class="hosted-caption">{p.ProviderCaption}</p>
+            </div>
+            {else}
+            <form method={c.Method} action={c.Action}>
+              {if c.Method == "post"}<input type="hidden" name="_csrf" value={c.CSRF}>{/if}
+              <input type="hidden" name="plan" value={c.Key}>
+              <input type="hidden" name="interval" value={p.interval()} x-bind:value="interval">
+              {if c.Seats > 0}<input type="hidden" name="seats" value={c.Seats}>{/if}
+              <button type="submit" class="btn btn-primary btn-block">{c.CTA}</button>
+            </form>
+            {/if}
+          </th>
+          {/for}
+        </tr>
+      </thead>
+      <tbody>
+        {for i, msg := range p.Ineligible key i}
+        <tr class="ineligible"><td colspan={len(p.Columns) + 1}><div class="ineligible-in"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><p>{msg}</p><code class="mono">tally.Eligible()</code></div></td></tr>
+        {/for}
+        {for _, row := range p.Rows key row.Label}
+        <tr>
+          <th scope="row">{row.Label}</th>
+          {for j, v := range row.Values key j}<td class="mono" class:lane-current={v.Current}>{if v.Check}<svg class="icon check" viewBox="0 0 24 24" role="img" aria-label="Included"><path d="M20 6 9 17l-5-5"/></svg>{else if v.None}<span class="none" aria-label="Not included">—</span>{else}{v.Text}{/if}</td>{/for}
+        </tr>
+        {/for}
+      </tbody>
+    </table>
+    <ul class="lane-cards">
+      {for _, c := range p.Columns key c.Key}
+      <li class="lane-card" class:lane-current={c.Current}>
+        <div class="lane-card-head"><p class="lane-card-name">{c.Name}{if c.Current} <span class="pill pill-ink">Current</span>{else if c.Popular} <span class="pill tone-neutral">Popular</span>{/if}</p><p class="lane-card-price"><span class="mono price" x-bind:hidden="yearly" hidden?={p.Yearly}>{c.Monthly}</span><span class="mono price" x-bind:hidden="monthly" hidden?={!p.Yearly}>{c.Yearly}</span><span class="lane-per">{c.Per}</span></p></div>
+        {if c.Summary != ""}<p class="lane-card-sum">{c.Summary}</p>{/if}
+        {if c.Ineligible != ""}<p class="callout callout-warn">{c.Ineligible}</p>{/if}
+        {if c.CTAKind == "hosted"}{if c.Hosted != nil}<HostedButton h={*c.Hosted} />{/if}
+        {else if c.CTAKind == "checkout"}
+        <form method="post" action={c.Action} class="hosted">
+          <input type="hidden" name="_csrf" value={c.CSRF}>
+          <input type="hidden" name="plan" value={c.Key}>
+          <input type="hidden" name="interval" value={p.interval()} x-bind:value="interval">
+          {if c.Seats > 0}<input type="hidden" name="seats" value={c.Seats}>{/if}
+          <button type="submit" class="btn btn-secondary btn-hosted btn-block">{c.CTA}<span class="arrow" aria-hidden="true">↗</span></button>
+          <p class="hosted-caption">{p.ProviderCaption}</p>
+        </form>
+        {else if c.CTAKind == "go"}
+        <form method={c.Method} action={c.Action}>
+          {if c.Method == "post"}<input type="hidden" name="_csrf" value={c.CSRF}>{/if}
+          <input type="hidden" name="plan" value={c.Key}>
+          <input type="hidden" name="interval" value={p.interval()} x-bind:value="interval">
+          {if c.Seats > 0}<input type="hidden" name="seats" value={c.Seats}>{/if}
+          <button type="submit" class="btn btn-primary btn-block">{c.CTA}</button>
+        </form>
+        {/if}
+      </li>
+      {/for}
+    </ul>
+  </div>
+  {if p.Stepper != nil}
+  <section class="card seats-card" id="seats" aria-label="Adjust seats">
+    <header class="card-head"><p class="eyebrow">Adjust seats</p><p class="mono muted">{p.Stepper.Bounds}</p></header>
+    <form method="get" action={p.Stepper.Action} class="seats-form" x-data="tallySeats" data-value={p.Stepper.Current} data-current={p.Stepper.Current} data-min={p.Stepper.Min} data-max={p.Stepper.Max} data-unit={p.Stepper.UnitMinor} data-base={p.Stepper.Base} data-currency={p.Stepper.Currency}>
+      <input type="hidden" name="plan" value={p.Stepper.Plan}>
+      <input type="hidden" name="interval" value={p.Stepper.Interval}>
+      <div class="seats-body">
+        <div class="stepper">
+          <button type="button" class="step" aria-label="Remove a seat" disabled x-bind:disabled="atMin" x-on:click="dec">−</button>
+          <input class="step-input mono" type="number" name="seats" inputmode="numeric" aria-label="Seats" value={p.Stepper.Current} min={p.Stepper.Min} max?={p.maxSeats()} x-model.number="seats">
+          <button type="button" class="step" aria-label="Add a seat" disabled x-bind:disabled="atMax" x-on:click="inc">+</button>
+        </div>
+        <div class="seats-copy"><p class="seats-summary" x-text="summary">{p.Stepper.Summary}</p><p class="seats-detail" x-text="detail">{p.Stepper.Detail}</p></div>
+      </div>
+      <footer class="card-foot"><p><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>{p.ProviderNote}</p><button type="submit" class="btn btn-primary">Review &amp; confirm</button></footer>
+    </form>
+  </section>
+  {/if}
+</div>
+{if p.Confirm != nil}<ConfirmDialog m={p.Confirm} />{/if}

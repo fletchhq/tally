@@ -1,0 +1,9 @@
+<section class="banner banner-action_required" role="alert">
+  <span class="banner-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+  <div class="banner-text">
+    <p class="banner-title">Your bank needs to confirm this payment</p>
+    <p class="banner-msg">{s.Plan} starts as soon as you finish the 3-D Secure check on your provider's page. No card details are entered here.</p>
+  </div>
+  <div class="banner-actions"><HostedButton h={s.Confirm} /></div>
+</section>
+<p class="back-line"><a class="link-quiet" href={s.Back}>Back to billing</a></p>

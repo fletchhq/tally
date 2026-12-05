@@ -1,0 +1,39 @@
+<div class="inv-bar">
+  <form method="get" action={i.Action} class="inv-filter" x-data="tallyAutoSubmit">
+    <label class="sr" for="inv-status">Status</label>
+    <select id="inv-status" name="status" class="select" x-on:change="submit">
+      {for _, s := range i.Statuses key s.Value}<option value={s.Value} selected?={s.Selected}>{s.Label}</option>{/for}
+    </select>
+    <button type="submit" class="btn btn-secondary nojs">Filter</button>
+  </form>
+</div>
+{if len(i.Rows) > 0}
+<div class="card table-card">
+  <table class="table">
+    <thead><tr><th scope="col">Date</th><th scope="col">Invoice</th><th scope="col">Status</th><th scope="col" class="col-period">Period</th><th scope="col" class="num">Amount</th><th scope="col" class="num">Documents</th></tr></thead>
+    <tbody>
+      {for _, r := range i.Rows key r.Number}
+      <tr class:row-open={r.Open} class:row-void={r.Void}>
+        <td class="mono">{r.Date}</td>
+        <td class="mono inv-num">{r.Number}</td>
+        <td><span class={"pill tone-" + r.StatusTone}><span class="dot" aria-hidden="true"></span>{r.Status}</span></td>
+        <td class="mono muted col-period">{r.Period}</td>
+        <td class="mono num strong">{r.Amount}</td>
+        <td class="num docs">
+          {if r.PayURL != ""}<a class="doc-link doc-pay" href={r.PayURL} rel="noopener noreferrer">Pay now<span class="arrow" aria-hidden="true">↗</span></a>{/if}
+          {if r.ReceiptURL != ""}<a class="doc-link" href={r.ReceiptURL}>Receipt</a>{/if}
+          {if r.PDFURL != ""}<a class="doc-link" href={r.PDFURL} rel="noopener noreferrer">PDF<span class="arrow" aria-hidden="true">↗</span></a>{/if}
+        </td>
+      </tr>
+      {/for}
+    </tbody>
+  </table>
+  <footer class="card-foot"><p>{i.Showing}</p>{if i.PageText != ""}<nav class="pager" aria-label="Pages">{if i.PrevHref != ""}<a class="icon-btn" href={i.PrevHref} aria-label="Previous page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a>{/if}<span class="mono">{i.PageText}</span>{if i.NextHref != ""}<a class="icon-btn" href={i.NextHref} aria-label="Next page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>{/if}</nav>{/if}</footer>
+</div>
+{else}
+<section class="card empty">
+  <span class="empty-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+  <p class="empty-title">No invoices yet</p>
+  <p class="empty-text">{i.Empty}{if i.Email != ""} Receipts are emailed to <span class="mono">{i.Email}</span> as well.{/if}</p>
+</section>
+{/if}

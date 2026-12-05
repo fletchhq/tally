@@ -1,0 +1,72 @@
+{if o.Banner != nil}<BannerView b={o.Banner} />{/if}
+{if o.Plan != nil}
+<section class="card plan" aria-label="Current plan">
+  <div class="plan-grid">
+    <div class="plan-main">
+      <p class="eyebrow">Current plan <span class={"pill tone-" + o.Plan.StatusTone}><span class="dot" aria-hidden="true"></span>{o.Plan.StatusLabel}</span></p>
+      <p class="plan-name">{o.Plan.Name}{if o.Plan.LookupKey != ""}<span class="plan-key mono">{o.Plan.LookupKey}</span>{/if}</p>
+      <p class="hero"><span class="hero-price mono">{o.Plan.Price}</span><span class="hero-per">/ {o.Plan.Per}</span>{if o.Plan.EndsNote != ""}<span class="hero-note">{o.Plan.EndsNote}</span>{/if}</p>
+      <dl class="kv">
+        {for i, kv := range o.Plan.Rows key i}<div class="kv-row"><dt>{kv.Label}</dt><dd><span class="mono">{kv.Value}</span>{if kv.Note != ""}<span class="kv-note"> · {kv.Note}</span>{/if}</dd></div>{/for}
+      </dl>
+    </div>
+    {if o.Plan.Seats != nil}
+    <div class="plan-seats">
+      <p class="eyebrow seats-head"><span>Seats in use</span><span class="seats-unit">{o.Plan.Seats.Unit}</span></p>
+      <p class="seats-count"><span class="mono seats-used">{o.Plan.Seats.Quantity}</span>{if o.Plan.Seats.Max > 0}<span class="seats-of mono">/ {o.Plan.Seats.Max}</span>{/if}<span class="seats-avail">{o.Plan.Seats.Available}</span></p>
+      {if len(o.Plan.Seats.Segments) > 0}<div class="segments" role="img" aria-label={o.Plan.Seats.Available}>{for i, on := range o.Plan.Seats.Segments key i}<span class="seg" class:on={on}></span>{/for}</div>{/if}
+      <p class="seats-help">Who holds a seat is managed in your team settings — billing only counts seats.</p>
+    </div>
+    {/if}
+  </div>
+  {if o.Hosted}
+  <div class="plan-actions">{if o.Manage != nil}<HostedButton h={*o.Manage} />{/if}</div>
+  {else}
+  <div class="plan-actions">
+    {if o.CanChange}
+    <a class="btn btn-primary" href={o.PlansHref}>Change plan</a>
+    {if o.SeatsHref != ""}<a class="btn btn-secondary" href={o.SeatsHref}>Adjust seats</a>{/if}
+    {else}
+    <span class="btn btn-primary" aria-disabled="true">Change plan</span>
+    {if o.SeatsHref != ""}<span class="btn btn-secondary" aria-disabled="true">Adjust seats</span>{/if}
+    {if o.PastDue}<span class="action-note">Plan and seat changes are off while a payment is past due.</span>{/if}
+    {/if}
+    {if o.CanCancel}<a class="link-quiet push" href={o.CancelHref} x-data="tallyOpen" data-target="cancel" x-on:click.prevent="open">Cancel subscription</a>{/if}
+  </div>
+  {/if}
+</section>
+{else if o.Empty != nil}
+<section class="card empty">
+  <span class="empty-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>
+  <p class="empty-title">{o.Empty.Title}</p>
+  <p class="empty-text">{o.Empty.Message}</p>
+  <a class="btn btn-primary" href={o.Empty.PlansHref}>See plans</a>
+</section>
+{/if}
+{if o.Usage != nil}
+<details class="card usage" open>
+  <summary class="usage-head"><svg class="icon chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="eyebrow">Metered usage</span><span class="mono muted">{o.Usage.Period}</span>{if o.Usage.Estimate != ""}<span class="push usage-est">Estimated next invoice <span class="mono strong">{o.Usage.Estimate}</span></span>{/if}</summary>
+  {for _, u := range o.Usage.Rows key u.Meter}
+  <div class="usage-row"><div><p class="usage-name">{u.Name}</p><p class="mono faint">meter:{u.Meter}</p></div><p class="mono usage-qty">{u.Quantity}</p><p class="mono usage-amt">{u.Amount}</p></div>
+  {/for}
+</details>
+{/if}
+{if o.Payment != nil}
+<section class="card payment" aria-label="Payment method">
+  <header class="card-head"><p class="eyebrow">Payment method</p><p class="held"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Held by {o.Payment.Provider} · never stored here</p></header>
+  <div class="pm">
+    {if o.Payment.Last4 != ""}
+    <span class="pm-brand mono">{o.Payment.Brand}</span>
+    <div class="pm-text"><p class="pm-num"><span class="mono">•••• {o.Payment.Last4}</span><span class="pill tone-neutral">Default</span></p><p class="pm-meta">Expires <span class="mono">{o.Payment.Expiry}</span>{if o.Payment.BilledTo != ""} · Billed to <span class="mono">{o.Payment.BilledTo}</span>{/if}</p></div>
+    {else}
+    <div class="pm-text"><p class="pm-num">No payment method on file</p>{if o.Payment.BilledTo != ""}<p class="pm-meta">Billed to <span class="mono">{o.Payment.BilledTo}</span></p>{/if}</div>
+    {/if}
+    <div class="push"><HostedButton h={o.Payment.Update} /></div>
+  </div>
+  {if o.PortalFooter != nil}
+  <footer class="card-foot"><p>Need receipts, VAT or a second card? Everything is also available in {o.Provider}'s own billing portal.</p><form method="post" action={o.PortalFooter.Action}><input type="hidden" name="_csrf" value={o.PortalFooter.CSRF}><button type="submit" class="link-btn">{o.PortalFooter.Label}<span class="arrow" aria-hidden="true">↗</span></button></form></footer>
+  {/if}
+</section>
+{/if}
+{if o.Cancel != nil}<CancelDialog m={o.Cancel} />{/if}
+{if o.Resume != nil}<ResumeDialog m={o.Resume} />{/if}
