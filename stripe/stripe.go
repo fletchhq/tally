@@ -240,6 +240,13 @@ type LineItem struct {
 	UnitAmount int64
 	// Recurring interval ("month", "year", ...) makes the ad-hoc price recurring.
 	Recurring string
+	// Metered marks a Price that bills usage: Stripe takes no quantity for
+	// it, so Quantity is not sent.
+	Metered bool
+	// CustomAmount, with Name and Currency, lets the customer choose the
+	// amount (pay what you want). CreateCheckoutSession creates the price
+	// first, since Checkout's ad-hoc prices cannot take a custom amount.
+	CustomAmount *CustomUnitAmount
 }
 
 // CheckoutParams creates a Checkout Session.
@@ -260,6 +267,18 @@ type CheckoutParams struct {
 	TrialPeriodDays      int
 	AllowPromotionCodes  bool
 	AutomaticTax         bool
+	// TaxIDCollection lets the customer enter a tax ID.
+	TaxIDCollection bool
+	// PaymentMethodCollection is "always" or "if_required".
+	PaymentMethodCollection string
+	// Locale is the Checkout page's language, such as "auto" or "fr".
+	Locale string
+	// Discounts apply coupons or promotion codes; Stripe refuses them
+	// together with AllowPromotionCodes.
+	Discounts []Discount
+	// TrialEnd ends the subscription's trial at this Unix time, in place of
+	// TrialPeriodDays.
+	TrialEnd int64
 }
 
 // CheckoutSession is the part of a Checkout Session apps need.
@@ -293,6 +312,13 @@ func (p CheckoutParams) form() (*Form, error) {
 	}
 	for i, li := range p.LineItems {
 		k := "line_items[" + strconv.Itoa(i) + "]"
+		if li.Metered {
+			if li.Price == "" {
+				return nil, fmt.Errorf("stripe: metered line item %d needs a Price", i)
+			}
+			f.Set(k+"[price]", li.Price)
+			continue
+		}
 		if li.Quantity <= 0 {
 			return nil, fmt.Errorf("stripe: line item %d needs a positive quantity", i)
 		}
@@ -329,13 +355,55 @@ func (p CheckoutParams) form() (*Form, error) {
 	if p.AutomaticTax {
 		f.Set("automatic_tax[enabled]", true)
 	}
+	if p.TaxIDCollection {
+		f.Set("tax_id_collection[enabled]", true)
+		if p.Customer != "" {
+			f.Set("customer_update[name]", "auto")
+		}
+	}
+	if p.PaymentMethodCollection != "" {
+		f.Set("payment_method_collection", p.PaymentMethodCollection)
+	}
+	if p.Locale != "" {
+		f.Set("locale", p.Locale)
+	}
+	if len(p.Discounts) > 0 && p.AllowPromotionCodes {
+		return nil, errors.New("stripe: checkout takes Discounts or AllowPromotionCodes, not both")
+	}
+	discountsForm(f, p.Discounts)
+	if p.TrialEnd > 0 {
+		f.Set("subscription_data[trial_end]", p.TrialEnd)
+	}
 	return f, nil
 }
 
 // CreateCheckoutSession creates a Checkout Session. Pass WithIdempotencyKey
 // so a retry cannot create a second session.
 func (c *Client) CreateCheckoutSession(ctx context.Context, p CheckoutParams, opts ...RequestOption) (*CheckoutSession, error) {
-	f, err := p.form()
+	check := p
+	check.LineItems = append([]LineItem(nil), p.LineItems...)
+	var custom []int
+	for i, li := range check.LineItems {
+		if li.CustomAmount != nil && li.Price == "" {
+			if li.Name == "" || li.Currency == "" {
+				return nil, fmt.Errorf("stripe: custom-amount line item %d needs a Name and a Currency", i)
+			}
+			check.LineItems[i].Price = "price_pending"
+			custom = append(custom, i)
+		}
+	}
+	if _, err := check.form(); err != nil {
+		return nil, err
+	}
+	for _, i := range custom {
+		li := check.LineItems[i]
+		pr, err := c.CreatePrice(ctx, PriceParams{ProductName: li.Name, Currency: li.Currency, CustomUnitAmount: li.CustomAmount})
+		if err != nil {
+			return nil, err
+		}
+		check.LineItems[i].Price = pr.ID
+	}
+	f, err := check.form()
 	if err != nil {
 		return nil, err
 	}

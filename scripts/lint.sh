@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs golangci-lint with the repo's .golangci.yml over the root module and
-# stripe/, with CGO_ENABLED=0. Exits non-zero on any finding.
+# Runs golangci-lint with the repo's .golangci.yml over every module (root,
+# stripe/, nock/, quiver/), with CGO_ENABLED=0. Exits non-zero on any finding.
 #
 #   scripts/lint.sh                  lint every module
 #   scripts/lint.sh -- --fix         pass extra flags to golangci-lint
@@ -34,7 +34,7 @@ fi
 
 export CGO_ENABLED=0 GOWORK=off
 fail=0
-for m in . stripe; do
+for m in . stripe nock quiver; do
   echo "==> $m"
   if ! (cd "$m" && "$bin" run --config "$root/.golangci.yml" ${extra[@]+"${extra[@]}"} ./...); then
     fail=1
