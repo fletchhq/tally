@@ -661,10 +661,13 @@ func (p *Provider) UnpauseSubscription(ctx context.Context, id string) (tally.Su
 		return tally.Subscription{}, notFound(err)
 	}
 	var s *Subscription
-	if cur.Status == "paused" {
+	switch {
+	case cur.Status == "paused":
 		s, err = p.c.ResumeSubscription(ctx, id)
-	} else {
+	case cur.ScheduledChange != nil && cur.ScheduledChange.Action == "pause":
 		s, err = p.c.UpdateSubscription(ctx, id, SubscriptionUpdate{ClearScheduledChange: true})
+	default:
+		return ToTally(cur), nil
 	}
 	if err != nil {
 		return tally.Subscription{}, err
@@ -763,7 +766,8 @@ func (p *Provider) Refund(ctx context.Context, req tally.RefundRequest) (tally.R
 			if take <= 0 {
 				continue
 			}
-			net := ratio(take, l.Totals.Subtotal, l.Totals.Total)
+			preTax := max(l.Totals.Total-l.Totals.Tax, 0)
+			net := ratio(take, preTax, l.Totals.Total)
 			params.Items = append(params.Items, AdjustmentItemParams{ItemID: l.ID, Type: "partial", Amount: net})
 			left -= take
 		}

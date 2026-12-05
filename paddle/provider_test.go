@@ -181,6 +181,68 @@ func TestPauseUnpause(t *testing.T) {
 	}
 }
 
+func TestUnpauseKeepsScheduledCancel(t *testing.T) {
+	ctx := context.Background()
+	m := newMockPaddle(t)
+	p := m.provider()
+	cust, _ := p.EnsureCustomer(ctx, tallytest.Billable{Ref: tally.Ref("user", "1"), Email: "a@example.com"}, "")
+	plan, err := p.SyncCatalog(ctx, tallytest.ContractCatalog(), tally.SyncOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var pid string
+	for _, mp := range plan.Mappings {
+		if mp.LookupKey == "basic.monthly.v2" {
+			pid = mp.ProviderPriceID
+		}
+	}
+	s, err := p.CreateSubscription(ctx, tally.CreateSubscription{Customer: cust, Prices: []tally.SubscriptionPrice{{PriceID: pid, Quantity: 1}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := p.c.CancelSubscription(ctx, s.ProviderID, NextBillingPeriod); err != nil {
+		t.Fatal(err)
+	}
+	got, err := p.UnpauseSubscription(ctx, s.ProviderID)
+	if err != nil || got.Status != tally.StatusActive {
+		t.Fatalf("Unpause = %+v, %v", got, err)
+	}
+	after, err := p.c.GetSubscription(ctx, s.ProviderID)
+	if err != nil || after.ScheduledChange == nil || after.ScheduledChange.Action != "cancel" {
+		t.Fatalf("scheduled cancel lost: %+v, %v", after, err)
+	}
+}
+
+func TestRefundDiscountedPartial(t *testing.T) {
+	ctx := context.Background()
+	m := newMockPaddle(t)
+	p := m.provider()
+	tx := &Transaction{ID: "txn_disc", Status: "completed", CurrencyCode: "USD", CreatedAt: m.now}
+	tx.Details = TransactionDetails{LineItems: []TransactionLine{{ID: "txnitm_1", Quantity: 1,
+		Totals: Totals{Subtotal: 1000, Discount: 200, Tax: 160, Total: 960, GrandTotal: 960, CurrencyCode: "USD"}}},
+		Totals: Totals{Subtotal: 1000, Discount: 200, Tax: 160, Total: 960, GrandTotal: 960, CurrencyCode: "USD"}}
+	m.mu.Lock()
+	m.txs[tx.ID] = tx
+	m.txOrder = append(m.txOrder, tx.ID)
+	m.mu.Unlock()
+	if _, err := p.Refund(ctx, tally.RefundRequest{Invoice: tx.ID, Amount: tally.USD(480), Reason: "half"}); err != nil {
+		t.Fatalf("half refund: %v", err)
+	}
+	bodies := m.sent("POST", "/adjustments")
+	items, _ := bodies[0]["items"].([]any)
+	if len(items) != 1 || items[0].(map[string]any)["amount"] != "400" {
+		t.Fatalf("half refund items %v, want 400 pre-tax", bodies[0]["items"])
+	}
+	if _, err := p.Refund(ctx, tally.RefundRequest{Invoice: tx.ID, Amount: tally.USD(470), Reason: "rest"}); err != nil {
+		t.Fatalf("near-full refund: %v", err)
+	}
+	bodies = m.sent("POST", "/adjustments")
+	items, _ = bodies[1]["items"].([]any)
+	if got := items[0].(map[string]any)["amount"]; got != "392" {
+		t.Fatalf("second refund amount %v, want 392 (<= 800 pre-tax total)", got)
+	}
+}
+
 func TestMerchantOfRecordTax(t *testing.T) {
 	ctx := context.Background()
 	m := newMockPaddle(t)
