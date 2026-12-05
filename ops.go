@@ -850,3 +850,63 @@ func (s *Service) SyncCatalog(ctx context.Context, dryRun bool) (SyncPlan, error
 	})
 	return plan, err
 }
+
+// SyncSubscription re-fetches one subscription, by local ID, from the
+// provider and mirrors it: Reconcile for a single record.
+func (s *Service) SyncSubscription(ctx context.Context, id string) (Subscription, error) {
+	sub, err := s.store.Subscription(ctx, id)
+	if err != nil {
+		return Subscription{}, err
+	}
+	if sub.ProviderID == "" {
+		return Subscription{}, fmt.Errorf("%w: subscription %s is a local comp", ErrUnsupported, sub.ID)
+	}
+	remote, err := s.provider.Subscription(ctx, sub.ProviderID)
+	if err != nil {
+		return Subscription{}, err
+	}
+	return s.recordSubscription(ctx, remote, "")
+}
+
+func (s *Service) pauser() (Pauser, error) {
+	p, ok := s.provider.(Pauser)
+	if !ok {
+		return nil, fmt.Errorf("%w: pausing", ErrUnsupported)
+	}
+	return p, nil
+}
+
+// Pause stops collection on the billable's subscription until resumesAt,
+// or until Unpause when resumesAt is zero.
+func (s *Service) Pause(ctx context.Context, ref BillableRef, resumesAt time.Time, opts ...CallOption) (Subscription, error) {
+	p, err := s.pauser()
+	if err != nil {
+		return Subscription{}, err
+	}
+	sub, err := s.providerSub(ctx, ref, callOpts(opts).name)
+	if err != nil {
+		return Subscription{}, err
+	}
+	remote, err := p.PauseSubscription(ctx, sub.ProviderID, resumesAt)
+	if err != nil {
+		return Subscription{}, err
+	}
+	return s.recordSubscription(ctx, remote, "")
+}
+
+// Unpause resumes collection on a paused subscription.
+func (s *Service) Unpause(ctx context.Context, ref BillableRef, opts ...CallOption) (Subscription, error) {
+	p, err := s.pauser()
+	if err != nil {
+		return Subscription{}, err
+	}
+	sub, err := s.providerSub(ctx, ref, callOpts(opts).name)
+	if err != nil {
+		return Subscription{}, err
+	}
+	remote, err := p.UnpauseSubscription(ctx, sub.ProviderID)
+	if err != nil {
+		return Subscription{}, err
+	}
+	return s.recordSubscription(ctx, remote, "")
+}
