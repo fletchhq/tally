@@ -17,7 +17,7 @@ type none struct{}
 // anything else fails the run.
 func fieldErr(field string, err error) error {
 	for _, e := range []error{tally.ErrUnsupported, tally.ErrNoSubscription, tally.ErrUnknownPlan,
-		tally.ErrPriceNotSynced, tally.ErrIneligible, tally.ErrQuantity, tally.ErrAlreadySubscribed, tally.ErrForbidden} {
+		tally.ErrPriceNotSynced, tally.ErrIneligible, tally.ErrQuantity, tally.ErrAlreadySubscribed, tally.ErrForbidden, tally.ErrCreditAmount} {
 		if errors.Is(err, e) {
 			return sight.FieldError(field, strings.TrimPrefix(err.Error(), "tally: "))
 		}
@@ -266,6 +266,59 @@ func (p *plugin) refundAction() sight.ActionDef[invoiceRow, string] {
 				"amount": in.Amount, "currency": amt.Currency, "reason": strings.TrimSpace(in.Reason), "refund": rf.ID,
 			})
 			return sight.Toastf("Refunded %s.", sight.FormatMoney(amt.Currency)(in.Amount)), nil
+		})
+}
+
+func (p *plugin) customerActions() []sight.ActionDef[tally.Customer, string] {
+	if _, ok := p.svc.Store().(tally.CreditStore); !ok {
+		return nil
+	}
+	return []sight.ActionDef[tally.Customer, string]{p.grantCreditsAction()}
+}
+
+type creditsInput struct {
+	Amount    int64
+	Reason    string
+	ExpiresAt time.Time
+}
+
+func (p *plugin) grantCreditsAction() sight.ActionDef[tally.Customer, string] {
+	return sight.Action[tally.Customer, string, creditsInput]("grant_credits", "Grant credits").Row().Can(PermGrantCredits).
+		Form(
+			sight.InNumber("amount", func(in *creditsInput) *int64 { return &in.Amount }).Label("Credits").Min(1).Required().AuditValue(),
+			sight.InTextarea("reason", func(in *creditsInput) *string { return &in.Reason }).Required().MaxLen(200).AuditValue(),
+			sight.InDate("expires_at", func(in *creditsInput) *time.Time { return &in.ExpiresAt }).Label("Expires on").
+				Help("Leave empty for credits that never expire.").AuditValue(),
+		).
+		Validate(func(_ context.Context, _ []*tally.Customer, in *creditsInput) error {
+			if in.Amount <= 0 {
+				return sight.FieldError("amount", "must be more than zero")
+			}
+			if !in.ExpiresAt.IsZero() && !in.ExpiresAt.After(p.now()) {
+				return sight.FieldError("expires_at", "must be in the future")
+			}
+			return nil
+		}).
+		Confirm("Grant prepaid credits?", "The credits are added to the billable's balance at once. Nothing is charged.").
+		Run(func(ctx context.Context, rows []*tally.Customer, in creditsInput, run sight.RunInfo) (sight.Result, error) {
+			c := rows[0]
+			params := tally.CreditGrantParams{
+				Amount: in.Amount, Reason: strings.TrimSpace(in.Reason), Ref: "sight:" + sight.Actor(ctx),
+				IdempotencyKey: "sight-" + run.ID,
+			}
+			if !in.ExpiresAt.IsZero() {
+				params.ExpiresAt = &in.ExpiresAt
+			}
+			e, err := p.svc.GrantCredits(ctx, c.Billable, params)
+			if err != nil {
+				return nil, fieldErr("amount", err)
+			}
+			meta := map[string]any{"amount": in.Amount, "reason": params.Reason, "balance": e.BalanceAfter, "entry": e.ID}
+			if params.ExpiresAt != nil {
+				meta["expires_at"] = in.ExpiresAt
+			}
+			p.record(ctx, "grant_credits", kindCustomer+"/"+c.ID, meta)
+			return sight.Toastf("Granted %d credits to %s. Balance: %d.", in.Amount, c.Name, e.BalanceAfter), nil
 		})
 }
 

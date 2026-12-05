@@ -150,6 +150,7 @@ type world struct {
 
 type worldConfig struct {
 	provider func(*counted) tally.Provider
+	store    func(tally.Store) tally.Store
 	opts     []tallysight.Option
 }
 
@@ -183,7 +184,11 @@ func newWorldWith(t *testing.T, cfg worldConfig) *world {
 	if cfg.provider != nil {
 		prov = cfg.provider(w.calls)
 	}
-	w.svc = tally.New(prov, w.store, tally.WithCatalog(catalog()), tally.WithClock(w.clock.Now), kinds)
+	var st tally.Store = w.store
+	if cfg.store != nil {
+		st = cfg.store(st)
+	}
+	w.svc = tally.New(prov, st, tally.WithCatalog(catalog()), tally.WithClock(w.clock.Now), kinds)
 
 	pol, err := rbac.NewPolicy(roles...)
 	if err != nil {
@@ -650,5 +655,59 @@ func TestPauseAndUnpause(t *testing.T) {
 	wantStatus(t, res.Status, http.StatusSeeOther, res.Body)
 	if s, _ := w.store.Subscription(ctx, id); s.Status == tally.StatusPaused {
 		t.Fatal("unpause left the subscription paused")
+	}
+}
+
+// ledgerless is a store without the credit ledger.
+type ledgerless struct{ tally.Store }
+
+func TestGrantCreditsIsGatedAndAudited(t *testing.T) {
+	w := newWorld(t)
+	cust, err := w.store.CustomerByBillable(ctx, tally.Ref("team", "t1"), tally.ProviderFake)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := "/admin/tally_customers/" + cust.ID
+
+	sam := w.c.As("sam")
+	if offers(sam.Get(path).Body, "grant_credits") {
+		t.Error("grant credits offered without tally:grant-credits")
+	}
+	f := sam.Live(path).Push("action.open", map[string]any{"key": "grant_credits"})
+	if runRE.MatchString(f.Raw) && strings.Contains(f.Raw, `name="amount"`) {
+		t.Error("the grant credits dialog opened without tally:grant-credits")
+	}
+
+	l := w.c.As("ada").Live(path)
+	run := openAction(t, l, "grant_credits")
+	f = runAction(l, run, map[string]any{"amount": "500", "reason": "Migration credit", "expires_at": "2026-12-01"})
+	if !strings.Contains(f.Raw, "must be in the future") {
+		t.Fatalf("a past expiry was accepted: %.600s", f.Raw)
+	}
+	if bal, _ := w.svc.CreditBalance(ctx, cust.Billable); bal != 0 {
+		t.Fatalf("a refused grant granted %d", bal)
+	}
+	runAction(l, run, map[string]any{"amount": "500", "reason": "Migration credit", "expires_at": "2027-06-30"})
+	if msg := toast(t, l); !strings.Contains(msg, "Granted 500 credits") || !strings.Contains(msg, "Balance: 500") {
+		t.Fatalf("grant toast = %s", msg)
+	}
+	led, err := w.svc.CreditLedger(ctx, cust.Billable, tally.Page{})
+	if err != nil || len(led) != 1 || led[0].Delta != 500 || led[0].Reason != "Migration credit" ||
+		led[0].ExpiresAt == nil || led[0].ExpiresAt.Format("2006-01-02") != "2027-06-30" {
+		t.Fatalf("ledger = %+v, %v", led, err)
+	}
+	evs := w.rec.Events()
+	i := slices.IndexFunc(evs, func(e audit.Event) bool { return e.Action == "tally.grant_credits" && e.Actor == "ada" })
+	if i < 0 || evs[i].Metadata["amount"] != int64(500) || evs[i].Metadata["reason"] != "Migration credit" ||
+		evs[i].Resource != "tally_customer/"+cust.ID {
+		t.Fatalf("grant audit = %+v", evs)
+	}
+	if !hasEvent(evs, "admin.tally_customer.grant_credits", audit.Success) {
+		t.Error("the panel did not audit the grant")
+	}
+
+	bare := newWorldWith(t, worldConfig{store: func(st tally.Store) tally.Store { return ledgerless{st} }})
+	if slices.Contains(bare.panel.Permissions(), tallysight.PermGrantCredits) {
+		t.Error("grant credits registered for a store without a credit ledger")
 	}
 }
