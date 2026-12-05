@@ -3,10 +3,10 @@ module github.com/fletchhq/tally/nock
 go 1.27
 
 require (
-	github.com/fletchhq/fletch/nock v0.2.1-0.20261205130124-ef193bd5a716
-	github.com/fletchhq/fletch/nock/postgres v0.2.1-0.20261205130124-ef193bd5a716
-	github.com/fletchhq/fletch/nock/sqlite v0.2.1-0.20261205130124-ef193bd5a716
-	github.com/fletchhq/tally v0.0.0-00010101000000-000000000000
+	github.com/fletchhq/fletch/nock v0.3.0
+	github.com/fletchhq/fletch/nock/postgres v0.3.0
+	github.com/fletchhq/fletch/nock/sqlite v0.3.0
+	github.com/fletchhq/tally v0.1.0
 )
 
 require (
@@ -27,5 +27,3 @@ require (
 	modernc.org/memory v1.12.1 // indirect
 	modernc.org/sqlite v1.64.0 // indirect
 )
-
-replace github.com/fletchhq/tally => ..
