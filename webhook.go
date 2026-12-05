@@ -164,6 +164,9 @@ func (s *Service) mirrorInvoice(ctx context.Context, remote Invoice, eventType s
 	if next.CreatedAt.IsZero() {
 		next.CreatedAt = s.now()
 	}
+	if next.Status == InvoiceOpen && (eventType == EventInvoiceActionRequired || (prev != nil && prev.ActionRequired)) {
+		next.ActionRequired = true
+	}
 	if err := s.store.SaveInvoice(ctx, &next); err != nil {
 		return nil, err
 	}
