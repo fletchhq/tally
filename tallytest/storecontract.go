@@ -140,8 +140,13 @@ func RunStoreContract(t *testing.T, newStore func(t *testing.T) tally.Store) {
 	t.Run("Invoices", func(t *testing.T) {
 		st := newStore(t)
 		c := mustCustomer(t, st, "u1", "ada@example.com", now)
+		sub := tally.Subscription{Billable: c.Billable, CustomerID: c.ID, Name: "default", Plan: "basic", Provider: tally.ProviderFake,
+			ProviderID: "sub_1", Status: tally.StatusActive, Quantity: 1, CreatedAt: now, UpdatedAt: now}
+		if err := st.SaveSubscription(ctx, &sub); err != nil {
+			t.Fatal(err)
+		}
 		mk := func(pid string, status tally.InvoiceStatus, at time.Time) tally.Invoice {
-			inv := tally.Invoice{CustomerID: c.ID, Billable: c.Billable, SubscriptionID: "local_sub", Provider: tally.ProviderFake,
+			inv := tally.Invoice{CustomerID: c.ID, Billable: c.Billable, SubscriptionID: sub.ID, Provider: tally.ProviderFake,
 				ProviderID: pid, ProviderCustomerID: c.ProviderID, ProviderSubscriptionID: "sub_1", Number: "N-" + pid, Status: status,
 				Total: tally.USD(1000), AmountPaid: tally.USD(1000), AmountDue: tally.USD(0), AmountRefunded: tally.USD(0),
 				HostedURL: "https://h/" + pid, PDFURL: "https://p/" + pid, PeriodStart: at, PeriodEnd: at.AddDate(0, 1, 0), PaidAt: at, CreatedAt: at}
@@ -167,7 +172,7 @@ func RunStoreContract(t *testing.T, newStore func(t *testing.T) tally.Store) {
 		if err != nil || total != 2 || list[0].ID != b.ID {
 			t.Fatalf("ListInvoices = %+v (%d), %v", list, total, err)
 		}
-		open, _, err := st.ListInvoices(ctx, tally.InvoiceQuery{SubscriptionID: "local_sub", Status: tally.InvoiceOpen})
+		open, _, err := st.ListInvoices(ctx, tally.InvoiceQuery{SubscriptionID: sub.ID, Status: tally.InvoiceOpen})
 		if err != nil || len(open) != 1 || open[0].ID != b.ID {
 			t.Fatalf("open invoices = %+v, %v", open, err)
 		}
