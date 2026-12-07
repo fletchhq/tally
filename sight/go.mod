@@ -10,7 +10,6 @@ require (
 )
 
 require (
-	github.com/coder/websocket v1.8.15 // indirect
 	fletch.page/alpine v0.5.0 // indirect
 	fletch.page/auth v0.5.0 // indirect
 	fletch.page/crest v0.5.0 // indirect
@@ -21,6 +20,7 @@ require (
 	fletch.page/quiver v0.5.0 // indirect
 	fletch.page/router v0.5.0 // indirect
 	fletch.page/storage v0.5.0 // indirect
+	github.com/coder/websocket v1.8.15 // indirect
 	golang.org/x/crypto v0.59.0 // indirect
 	golang.org/x/image v0.48.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect

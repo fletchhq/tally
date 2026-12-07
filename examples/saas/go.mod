@@ -18,8 +18,6 @@ require (
 )
 
 require (
-	github.com/coder/websocket v1.8.15 // indirect
-	github.com/dustin/go-humanize v1.1.0 // indirect
 	fletch.page/alpine v0.5.0 // indirect
 	fletch.page/crest v0.5.0 // indirect
 	fletch.page/images v0.5.0 // indirect
@@ -28,6 +26,8 @@ require (
 	fletch.page/quiver v0.5.0 // indirect
 	fletch.page/router v0.5.0 // indirect
 	fletch.page/storage v0.5.0 // indirect
+	github.com/coder/websocket v1.8.15 // indirect
+	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/ncruces/go-strftime v1.1.0 // indirect
