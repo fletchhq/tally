@@ -12,8 +12,8 @@ import (
 	"errors"
 	"time"
 
-	qv "github.com/fletchhq/fletch/quiver"
-	"github.com/fletchhq/tally"
+	qv "fletch.page/quiver"
+	"fletch.page/tally"
 )
 
 // ProcessEventArgs processes one stored webhook event.

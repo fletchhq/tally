@@ -6,6 +6,6 @@
 // holds no exported API; the provider clients live in submodules and the
 // higher layers land in later phases.
 //
-// The stripe submodule, github.com/fletchhq/tally/stripe, is the Stripe
+// The stripe submodule, fletch.page/tally/stripe, is the Stripe
 // client: Checkout, the Billing Portal, and signed webhooks.
 package tally

@@ -1,11 +1,11 @@
 ---
 name: tally
-description: Read when building, modifying, or debugging billing, subscriptions, webhooks, meters, credits, the customer portal, or the Sight billing plugin with github.com/fletchhq/tally.
+description: Read when building, modifying, or debugging billing, subscriptions, webhooks, meters, credits, the customer portal, or the Sight billing plugin with fletch.page/tally.
 ---
 
 # Tally
 
-Billing toolkit (`go 1.27`, `CGO_ENABLED=0`) split into eight modules under `github.com/fletchhq/tally`.
+Billing toolkit (`go 1.27`, `CGO_ENABLED=0`) split into eight modules under `fletch.page/tally`.
 
 ## Route to docs
 
@@ -22,7 +22,7 @@ Billing toolkit (`go 1.27`, `CGO_ENABLED=0`) split into eight modules under `git
 ## Hard rules
 
 - **Minor units only:** use `tally.Money` (`USD`, `EUR`, `GBP`, `NewMoney`). Never use floats for money.
-- **Stdlib-only core & frozen API:** keep `github.com/fletchhq/tally` free of external deps and passing `TestAPIFreeze` (`testdata/api_freeze.txt`).
+- **Stdlib-only core & frozen API:** keep `fletch.page/tally` free of external deps and passing `TestAPIFreeze` (`testdata/api_freeze.txt`).
 - **No provider SDKs:** `tally/stripe` (zero `stripe-go`) and `tally/paddle` depend only on stdlib + `tally`. Clients must redact keys in `String()` and refuse redirects.
 - **Stripe flexible billing:** use `/v1/billing/meters`, `/v1/billing/meter_events`, and `/v1/invoices/create_preview`. On metered swaps, add new item and delete old item; never send `clear_usage` or legacy usage records.
 - **Paddle MoR taxes:** treat `Invoice.Total` as tax-inclusive grand total; read breakdowns from `Provider.InvoiceDetail`. Never add app-side tax on top.

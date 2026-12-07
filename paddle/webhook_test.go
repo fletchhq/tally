@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/tally"
-	"github.com/fletchhq/tally/tallytest"
+	"fletch.page/tally"
+	"fletch.page/tally/tallytest"
 )
 
 var t0 = time.Date(2027, 1, 5, 16, 0, 0, 0, time.UTC)

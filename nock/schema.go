@@ -10,9 +10,9 @@ import (
 	"io/fs"
 	"slices"
 
-	nockdb "github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/fletch/nock/diff"
-	"github.com/fletchhq/fletch/nock/schema"
+	nockdb "fletch.page/nock"
+	"fletch.page/nock/diff"
+	"fletch.page/nock/schema"
 )
 
 // Tables returns the billing tables, in foreign key order.

@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/alpine"
+	"fletch.page/alpine"
 )
 
 var (

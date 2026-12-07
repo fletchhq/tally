@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/tally"
+	"fletch.page/sight"
+	"fletch.page/tally"
 )
 
 // metricsAt computes the KPIs as the local store sees them at t, capped at

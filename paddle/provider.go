@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/tally"
+	"fletch.page/tally"
 )
 
 // Custom data keys tally writes on Paddle objects.

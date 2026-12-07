@@ -1,6 +1,6 @@
-# Sight Admin Plugin (`github.com/fletchhq/tally/sight`)
+# Sight Admin Plugin (`fletch.page/tally/sight`)
 
-`github.com/fletchhq/tally/sight` registers an admin billing section inside a Fletch Sight panel (`PluginID() == "tally"`).
+`fletch.page/tally/sight` registers an admin billing section inside a Fletch Sight panel (`PluginID() == "tally"`).
 
 ## Registration
 

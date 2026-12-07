@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/tally"
+	"fletch.page/sight"
+	"fletch.page/tally"
 )
 
 // Resource kinds; panel permissions are "<kind>:<verb>".

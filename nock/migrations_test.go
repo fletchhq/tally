@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	nockdb "github.com/fletchhq/fletch/nock"
-	tallynock "github.com/fletchhq/tally/nock"
+	nockdb "fletch.page/nock"
+	tallynock "fletch.page/tally/nock"
 )
 
 var update = flag.Bool("update", false, "rewrite the embedded migrations from Tables")

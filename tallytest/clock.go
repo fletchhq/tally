@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fletchhq/tally"
+	"fletch.page/tally"
 )
 
 // Clock is a settable clock. Pass Clock.Now to tally.WithClock.

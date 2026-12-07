@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/tally"
-	"github.com/fletchhq/tally/paddle"
+	"fletch.page/tally"
+	"fletch.page/tally/paddle"
 )
 
 const paddleWebhookSecret = "pdl_ntfset_saas_swap"

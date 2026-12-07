@@ -1,6 +1,6 @@
-# Customer Billing Portal (`github.com/fletchhq/tally/portal`)
+# Customer Billing Portal (`fletch.page/tally/portal`)
 
-`github.com/fletchhq/tally/portal` provides a drop-in, customer-facing billing UI backed by `tally.Service`.
+`fletch.page/tally/portal` provides a drop-in, customer-facing billing UI backed by `tally.Service`.
 
 ## Setup and options
 

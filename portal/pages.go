@@ -12,11 +12,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/auth"
-	"github.com/fletchhq/fletch/crest"
-	"github.com/fletchhq/fletch/router/secure"
-	"github.com/fletchhq/tally"
-	"github.com/fletchhq/tally/portal/internal/views"
+	"fletch.page/auth"
+	"fletch.page/crest"
+	"fletch.page/router/secure"
+	"fletch.page/tally"
+	"fletch.page/tally/portal/internal/views"
 )
 
 // reqCtx is one authorized request for one billable.

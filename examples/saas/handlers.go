@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/auth"
-	"github.com/fletchhq/tally"
+	"fletch.page/auth"
+	"fletch.page/tally"
 )
 
 type handlers struct {

@@ -24,10 +24,10 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/fletchhq/fletch/alpine"
-	"github.com/fletchhq/fletch/auth"
-	"github.com/fletchhq/fletch/router/secure"
-	"github.com/fletchhq/tally"
+	"fletch.page/alpine"
+	"fletch.page/auth"
+	"fletch.page/router/secure"
+	"fletch.page/tally"
 )
 
 // Mode is how much of billing the portal does in-app.

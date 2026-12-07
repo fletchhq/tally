@@ -8,7 +8,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/fletchhq/tally"
+	"fletch.page/tally"
 )
 
 func fmtDate(t time.Time, loc *time.Location) string { return t.In(loc).Format("Jan 2, 2006") }

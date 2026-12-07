@@ -5,7 +5,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/fletchhq/tally"
+	"fletch.page/tally"
 )
 
 func normCredit(e tally.CreditEntry) tally.CreditEntry {

@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/tally"
-	"github.com/fletchhq/tally/stripe"
+	"fletch.page/tally"
+	"fletch.page/tally/stripe"
 )
 
 const stripeWebhookSecret = "whsec_saas_swap"

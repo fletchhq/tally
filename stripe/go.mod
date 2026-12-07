@@ -1,5 +1,5 @@
-module github.com/fletchhq/tally/stripe
+module fletch.page/tally/stripe
 
 go 1.27
 
-require github.com/fletchhq/tally v0.1.0
+require fletch.page/tally v0.2.0

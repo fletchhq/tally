@@ -1,13 +1,13 @@
-module github.com/fletchhq/tally/portal
+module fletch.page/tally/portal
 
 go 1.27
 
 require (
-	github.com/fletchhq/fletch/alpine v0.3.0
-	github.com/fletchhq/fletch/auth v0.3.0
-	github.com/fletchhq/fletch/crest v0.3.0
-	github.com/fletchhq/fletch/router v0.3.0
-	github.com/fletchhq/tally v0.1.0
+	fletch.page/alpine v0.5.0
+	fletch.page/auth v0.5.0
+	fletch.page/crest v0.5.0
+	fletch.page/router v0.5.0
+	fletch.page/tally v0.2.0
 )
 
 require (

@@ -1,6 +1,6 @@
-# Stripe Provider (`github.com/fletchhq/tally/stripe`)
+# Stripe Provider (`fletch.page/tally/stripe`)
 
-`github.com/fletchhq/tally/stripe` is a pure-Go Stripe provider depending only on the Go standard library and `github.com/fletchhq/tally`. It does not import `stripe-go`.
+`fletch.page/tally/stripe` is a pure-Go Stripe provider depending only on the Go standard library and `fletch.page/tally`. It does not import `stripe-go`.
 
 ## Defaults and security behavior
 

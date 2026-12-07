@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fletchhq/tally"
-	"github.com/fletchhq/tally/portal/internal/views"
+	"fletch.page/tally"
+	"fletch.page/tally/portal/internal/views"
 )
 
 // change is what the plan picker and seat stepper ask for.

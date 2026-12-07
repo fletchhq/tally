@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fletchhq/tally"
+	"fletch.page/tally"
 )
 
 // MemoryStore is an in-memory tally.Store. Transactions are serialized and

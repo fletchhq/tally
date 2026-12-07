@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fletchhq/tally"
+	"fletch.page/tally"
 )
 
 // Provider adapts a Client to tally.Provider and every capability Stripe

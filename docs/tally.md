@@ -1,4 +1,4 @@
-# Core Tally (`github.com/fletchhq/tally`)
+# Core Tally (`fletch.page/tally`)
 
 The root module is stdlib-only and holds the domain model, catalog DSL, subscription state machine, entitlements, credits ledger, HTTP middleware, and service orchestration. Its exported surface is frozen by `testdata/api_freeze.txt` and enforced by `TestAPIFreeze`.
 
@@ -172,7 +172,7 @@ tally.RequireFeature(svc, refFromReq, "sso", onDeny)
 
 `refFromReq` extracts the `tally.BillableRef` from `*http.Request`; `onDeny` writes your HTTP denial response or redirect.
 
-## Persistence (`github.com/fletchhq/tally/nock`)
+## Persistence (`fletch.page/tally/nock`)
 
 `tally/nock` implements both `tally.Store` and `tally.CreditStore` on SQLite and Postgres:
 
@@ -185,7 +185,7 @@ store := tallynock.NewStore(db)
 
 Credit debits via `RecordCreditDebit` are atomic and overdraw-proof: SQLite runs inside `BEGIN IMMEDIATE` and Postgres acquires a transaction-scoped advisory lock.
 
-## Background jobs (`github.com/fletchhq/tally/quiver`)
+## Background jobs (`fletch.page/tally/quiver`)
 
 `tally/quiver` connects Tally to Quiver queues for transactional webhook processing and periodic maintenance:
 
@@ -203,7 +203,7 @@ err := tallyquiver.Schedule(q, svc,
 
 `quiver.Dispatcher` enqueues webhook jobs transactionally with `quiver.EnqueueTx` and deduplicates deliveries with `quiver.Unique`.
 
-## Testing (`github.com/fletchhq/tally/tallytest`)
+## Testing (`fletch.page/tally/tallytest`)
 
 `tallytest` is stdlib-only and ships test doubles plus contract suites:
 

@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/tally"
-	"github.com/fletchhq/tally/tallytest"
+	"fletch.page/tally"
+	"fletch.page/tally/tallytest"
 )
 
 var ctx = context.Background()

@@ -14,12 +14,12 @@ import (
 	"testing"
 	"time"
 
-	nockdb "github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/fletch/nock/postgres"
-	"github.com/fletchhq/fletch/nock/sqlite"
-	"github.com/fletchhq/tally"
-	tallynock "github.com/fletchhq/tally/nock"
-	"github.com/fletchhq/tally/tallytest"
+	nockdb "fletch.page/nock"
+	"fletch.page/nock/postgres"
+	"fletch.page/nock/sqlite"
+	"fletch.page/tally"
+	tallynock "fletch.page/tally/nock"
+	"fletch.page/tally/tallytest"
 )
 
 // postgresEnv is testkit's variable for the admin URL of a Postgres server

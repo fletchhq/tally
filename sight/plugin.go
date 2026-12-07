@@ -19,10 +19,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/tally"
+	"fletch.page/audit"
+	"fletch.page/auth/rbac"
+	"fletch.page/sight"
+	"fletch.page/tally"
 )
 
 // The permissions the plugin's actions and dashboard check.

@@ -3,7 +3,7 @@
 // _crest.go files render it.
 package views
 
-import "github.com/fletchhq/fletch/crest"
+import "fletch.page/crest"
 
 // Layout is the page chrome: head, brand bar, heading, tabs, and flash.
 type Layout struct {

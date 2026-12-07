@@ -10,15 +10,24 @@ import (
 )
 
 const (
-	tallyMod = "github.com/fletchhq/tally"
+	tallyMod = "fletch.page/tally"
 	// tallyPin is the released tally version every sub-module builds against.
-	tallyPin = "v0.1.0"
+	tallyPin = "v0.2.0"
 	// fletchPin is the one Fletch version every tally sub-module builds against.
-	fletchPin = "v0.3.0"
-	sightMod  = "github.com/fletchhq/sight"
+	fletchPin = "v0.5.0"
+	sightMod  = "fletch.page/sight"
 	// sightPin is the Sight version tally/sight builds against.
-	sightPin = "v0.1.0"
+	sightPin = "v0.4.0"
 )
+
+// fletchLeaf reports whether path is a Fletch framework module, as opposed to
+// a sibling module such as Sight or tally that shares the fletch.page domain.
+func fletchLeaf(path string) bool {
+	if path == sightMod || path == tallyMod || strings.HasPrefix(path, sightMod+"/") || strings.HasPrefix(path, tallyMod+"/") {
+		return false
+	}
+	return path == "fletch.page" || strings.HasPrefix(path, "fletch.page/")
+}
 
 func goOut(t *testing.T, dir string, args ...string) string {
 	t.Helper()
@@ -80,9 +89,9 @@ func TestModuleGraph(t *testing.T) {
 		{dir: "."},
 		{dir: "stripe", build: []string{tallyMod}},
 		{dir: "paddle", build: []string{tallyMod}},
-		{dir: "nock", build: []string{tallyMod, "github.com/fletchhq/fletch/nock"},
-			test: []string{"github.com/fletchhq/fletch/nock/sqlite", "github.com/fletchhq/fletch/nock/postgres"}},
-		{dir: "quiver", build: []string{tallyMod, "github.com/fletchhq/fletch/quiver"}},
+		{dir: "nock", build: []string{tallyMod, "fletch.page/nock"},
+			test: []string{"fletch.page/nock/sqlite", "fletch.page/nock/postgres"}},
+		{dir: "quiver", build: []string{tallyMod, "fletch.page/quiver"}},
 	} {
 		t.Run(m.dir, func(t *testing.T) {
 			var mod goMod
@@ -95,7 +104,7 @@ func TestModuleGraph(t *testing.T) {
 				if !r.Indirect && !slices.Contains(direct, r.Path) {
 					t.Errorf("%s directly requires %s", self, r.Path)
 				}
-				if strings.HasPrefix(r.Path, "github.com/fletchhq/fletch") && r.Version != fletchPin {
+				if fletchLeaf(r.Path) && r.Version != fletchPin {
 					t.Errorf("%s requires %s@%s, want %s", self, r.Path, r.Version, fletchPin)
 				}
 				if r.Path == tallyMod && r.Version != tallyPin {
@@ -145,7 +154,7 @@ func TestBillingUIDependsOnlyOnLeaves(t *testing.T) {
 			self := mod.Module.Path
 			for _, r := range mod.Require {
 				switch {
-				case strings.HasPrefix(r.Path, "github.com/fletchhq/fletch") && r.Version != fletchPin:
+				case fletchLeaf(r.Path) && r.Version != fletchPin:
 					t.Errorf("%s requires %s@%s, want %s", self, r.Path, r.Version, fletchPin)
 				case r.Path == sightMod && r.Version != sightPin:
 					t.Errorf("%s requires %s@%s, want %s", self, r.Path, r.Version, sightPin)
@@ -160,7 +169,7 @@ func TestBillingUIDependsOnlyOnLeaves(t *testing.T) {
 				switch {
 				case dep == m.other:
 					t.Errorf("%s links %s", self, dep)
-				case dep == "github.com/fletchhq/fletch":
+				case dep == "fletch.page":
 					t.Errorf("%s links the root Fletch meta-module", self)
 				case slices.ContainsFunc(providers, func(p string) bool { return strings.HasPrefix(dep, p) }):
 					t.Errorf("%s links provider module %s", self, dep)
@@ -186,7 +195,7 @@ func TestExampleUsesPublishedFletch(t *testing.T) {
 	}
 	for _, r := range mod.Require {
 		switch {
-		case strings.HasPrefix(r.Path, "github.com/fletchhq/fletch") && r.Version != fletchPin:
+		case fletchLeaf(r.Path) && r.Version != fletchPin:
 			t.Errorf("%s requires %s@%s, want %s", dir, r.Path, r.Version, fletchPin)
 		case r.Path == sightMod && r.Version != sightPin:
 			t.Errorf("%s requires %s@%s, want %s", dir, r.Path, r.Version, sightPin)

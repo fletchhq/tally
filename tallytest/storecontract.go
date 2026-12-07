@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/tally"
+	"fletch.page/tally"
 )
 
 var errRollback = errors.New("tallytest: rollback")

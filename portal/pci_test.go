@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fletchhq/tally"
+	"fletch.page/tally"
 )
 
 // The portal is PCI SAQ A: it never collects card data and never loads a

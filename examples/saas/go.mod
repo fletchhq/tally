@@ -1,33 +1,33 @@
-module github.com/fletchhq/tally/examples/saas
+module fletch.page/tally/examples/saas
 
 go 1.27
 
 require (
-	github.com/fletchhq/fletch/audit v0.3.0
-	github.com/fletchhq/fletch/auth v0.3.0
-	github.com/fletchhq/fletch/auth/rbac v0.3.0
-	github.com/fletchhq/fletch/nock v0.3.0
-	github.com/fletchhq/fletch/nock/sqlite v0.3.0
-	github.com/fletchhq/sight v0.1.0
-	github.com/fletchhq/tally v0.1.0
-	github.com/fletchhq/tally/nock v0.1.0
-	github.com/fletchhq/tally/paddle v0.1.0
-	github.com/fletchhq/tally/portal v0.1.0
-	github.com/fletchhq/tally/sight v0.1.0
-	github.com/fletchhq/tally/stripe v0.1.0
+	fletch.page/audit v0.5.0
+	fletch.page/auth v0.5.0
+	fletch.page/auth/rbac v0.5.0
+	fletch.page/nock v0.5.0
+	fletch.page/nock/sqlite v0.5.0
+	fletch.page/sight v0.4.0
+	fletch.page/tally v0.2.0
+	fletch.page/tally/nock v0.2.0
+	fletch.page/tally/paddle v0.2.0
+	fletch.page/tally/portal v0.2.0
+	fletch.page/tally/sight v0.2.0
+	fletch.page/tally/stripe v0.2.0
 )
 
 require (
 	github.com/coder/websocket v1.8.15 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
-	github.com/fletchhq/fletch/alpine v0.3.0 // indirect
-	github.com/fletchhq/fletch/crest v0.3.0 // indirect
-	github.com/fletchhq/fletch/images v0.3.0 // indirect
-	github.com/fletchhq/fletch/live v0.3.0 // indirect
-	github.com/fletchhq/fletch/pubsub v0.3.0 // indirect
-	github.com/fletchhq/fletch/quiver v0.3.0 // indirect
-	github.com/fletchhq/fletch/router v0.3.0 // indirect
-	github.com/fletchhq/fletch/storage v0.3.0 // indirect
+	fletch.page/alpine v0.5.0 // indirect
+	fletch.page/crest v0.5.0 // indirect
+	fletch.page/images v0.5.0 // indirect
+	fletch.page/live v0.5.0 // indirect
+	fletch.page/pubsub v0.5.0 // indirect
+	fletch.page/quiver v0.5.0 // indirect
+	fletch.page/router v0.5.0 // indirect
+	fletch.page/storage v0.5.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/ncruces/go-strftime v1.1.0 // indirect
@@ -42,10 +42,10 @@ require (
 )
 
 replace (
-	github.com/fletchhq/tally => ../..
-	github.com/fletchhq/tally/nock => ../../nock
-	github.com/fletchhq/tally/paddle => ../../paddle
-	github.com/fletchhq/tally/portal => ../../portal
-	github.com/fletchhq/tally/sight => ../../sight
-	github.com/fletchhq/tally/stripe => ../../stripe
+	fletch.page/tally => ../..
+	fletch.page/tally/nock => ../../nock
+	fletch.page/tally/paddle => ../../paddle
+	fletch.page/tally/portal => ../../portal
+	fletch.page/tally/sight => ../../sight
+	fletch.page/tally/stripe => ../../stripe
 )

@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	nockdb "github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/fletch/nock/migrate"
-	"github.com/fletchhq/tally"
+	nockdb "fletch.page/nock"
+	"fletch.page/nock/migrate"
+	"fletch.page/tally"
 )
 
 // EnsureSchema creates or upgrades the billing tables, recording its

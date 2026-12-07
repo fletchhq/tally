@@ -1,6 +1,6 @@
-# Paddle Provider (`github.com/fletchhq/tally/paddle`)
+# Paddle Provider (`fletch.page/tally/paddle`)
 
-`github.com/fletchhq/tally/paddle` implements Paddle Billing v2 as a Merchant-of-Record (MoR) provider. It depends only on the Go standard library and `github.com/fletchhq/tally`.
+`fletch.page/tally/paddle` implements Paddle Billing v2 as a Merchant-of-Record (MoR) provider. It depends only on the Go standard library and `fletch.page/tally`.
 
 ## Setup and sandbox mode
 

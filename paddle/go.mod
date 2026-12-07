@@ -1,5 +1,5 @@
-module github.com/fletchhq/tally/paddle
+module fletch.page/tally/paddle
 
 go 1.27
 
-require github.com/fletchhq/tally v0.1.0
+require fletch.page/tally v0.2.0

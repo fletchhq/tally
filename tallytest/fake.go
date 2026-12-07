@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fletchhq/tally"
+	"fletch.page/tally"
 )
 
 // FakeEvent is a webhook event the FakeProvider emitted.

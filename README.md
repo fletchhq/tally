@@ -1,19 +1,19 @@
 # Tally
 
-`github.com/fletchhq/tally` is a Go billing toolkit for Fletch apps and standalone Go services. It targets Go 1.27 with `CGO_ENABLED=0` and ships as eight independent Go modules.
+`fletch.page/tally` is a Go billing toolkit for Fletch apps and standalone Go services. It targets Go 1.27 with `CGO_ENABLED=0` and ships as eight independent Go modules.
 
 ## Modules
 
 | Module | Dependencies | Role |
 | --- | --- | --- |
-| `github.com/fletchhq/tally` | Go stdlib | Money, polymorphic billables, catalog DSL, subscription state machine, entitlements, credits ledger, HTTP middleware, and `tally/tallytest` contract suites |
-| `github.com/fletchhq/tally/stripe` | stdlib + `tally` | Pure-Go Stripe provider (`2025-11-17.clover`, flexible billing, meters, Checkout, Billing Portal, webhooks); zero `stripe-go` |
-| `github.com/fletchhq/tally/paddle` | stdlib + `tally` | Pure-Go Paddle Billing v2 Merchant-of-Record provider (tax-inclusive invoices, hosted checkout, pause/unpause, webhooks) |
-| `github.com/fletchhq/tally/nock` | `tally` + `nock` | SQLite and Postgres `tally.Store` and `tally.CreditStore` with atomic credit debits |
-| `github.com/fletchhq/tally/quiver` | `tally` + `quiver` | Transactional webhook dispatch (`EnqueueTx` + `Unique`), worker registration, and scheduled reconcile / usage drain |
-| `github.com/fletchhq/tally/portal` | `tally` + Fletch UI | Customer billing portal with PCI SAQ A guard, nonce CSP, `@alpinejs/csp`, and progressive `<form>` fallback |
-| `github.com/fletchhq/tally/sight` | `tally` + `sight` | Local-only admin billing dashboard, resources, and capability-gated RBAC actions (`PluginID() == "tally"`) |
-| `github.com/fletchhq/tally/examples/saas` | all modules | Runnable SaaS app plus `swap_test.go` proving a Stripe to Paddle config swap with portal and Sight unchanged |
+| `fletch.page/tally` | Go stdlib | Money, polymorphic billables, catalog DSL, subscription state machine, entitlements, credits ledger, HTTP middleware, and `tally/tallytest` contract suites |
+| `fletch.page/tally/stripe` | stdlib + `tally` | Pure-Go Stripe provider (`2025-11-17.clover`, flexible billing, meters, Checkout, Billing Portal, webhooks); zero `stripe-go` |
+| `fletch.page/tally/paddle` | stdlib + `tally` | Pure-Go Paddle Billing v2 Merchant-of-Record provider (tax-inclusive invoices, hosted checkout, pause/unpause, webhooks) |
+| `fletch.page/tally/nock` | `tally` + `nock` | SQLite and Postgres `tally.Store` and `tally.CreditStore` with atomic credit debits |
+| `fletch.page/tally/quiver` | `tally` + `quiver` | Transactional webhook dispatch (`EnqueueTx` + `Unique`), worker registration, and scheduled reconcile / usage drain |
+| `fletch.page/tally/portal` | `tally` + Fletch UI | Customer billing portal with PCI SAQ A guard, nonce CSP, `@alpinejs/csp`, and progressive `<form>` fallback |
+| `fletch.page/tally/sight` | `tally` + `sight` | Local-only admin billing dashboard, resources, and capability-gated RBAC actions (`PluginID() == "tally"`) |
+| `fletch.page/tally/examples/saas` | all modules | Runnable SaaS app plus `swap_test.go` proving a Stripe to Paddle config swap with portal and Sight unchanged |
 
 ## Quick start
 
@@ -62,14 +62,14 @@ mux.Handle("/webhooks/billing", svc.WebhookHandler())
 ## Core guarantees
 
 - **Integer minor units only.** `tally.Money` stores `Amount int64` and `Currency string` (`USD(2900)` is `$29.00`). No floating-point math exists anywhere in the toolkit.
-- **Frozen core API.** `github.com/fletchhq/tally` stays stdlib-only and is guarded against accidental breaking changes by `testdata/api_freeze.txt` and `TestAPIFreeze`.
+- **Frozen core API.** `fletch.page/tally` stays stdlib-only and is guarded against accidental breaking changes by `testdata/api_freeze.txt` and `TestAPIFreeze`.
 - **PCI SAQ A by construction.** `tally/portal` renders zero inline card, expiry, or CVV inputs and loads zero Stripe.js or Paddle.js scripts. Card entry always happens on the provider's hosted page.
 - **Provider swap without UI rewrites.** Switching between Stripe and Paddle is a provider configuration change. `examples/saas/swap_test.go` verifies that the portal and Sight admin plugin run unchanged across both providers.
 - **Local-only admin reads.** The Sight dashboard and resource tables read from the local Nock projection and make zero provider API calls on page load.
 
 ## Testing
 
-`github.com/fletchhq/tally/tallytest` is stdlib-only and provides `FakeProvider`, `Clock`, `MemoryStore`, `SignedRequest`, `RunProviderContract`, and `RunStoreContract`. Use `FakeProvider` and `MemoryStore` for fast unit tests, and run the contract suites against custom providers or stores.
+`fletch.page/tally/tallytest` is stdlib-only and provides `FakeProvider`, `Clock`, `MemoryStore`, `SignedRequest`, `RunProviderContract`, and `RunStoreContract`. Use `FakeProvider` and `MemoryStore` for fast unit tests, and run the contract suites against custom providers or stores.
 
 ## Documentation
 
@@ -95,7 +95,7 @@ Set `FLETCH_TEST_POSTGRES_URL` (an admin URL) to run the `nock` store contract o
 
 ## Docs & agent skills
 
-When `github.com/fletchhq/tally` is in a Fletch app's `go.mod`, `fletch ax sync` and `fletch docs` automatically discover and sync its `docs/` and `skills/`.
+When `fletch.page/tally` is in a Fletch app's `go.mod`, `fletch ax sync` and `fletch docs` automatically discover and sync its `docs/` and `skills/`.
 
 ## License
 

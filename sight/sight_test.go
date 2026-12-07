@@ -10,14 +10,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/fletch/audit"
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/sight"
-	"github.com/fletchhq/sight/sighttest"
-	"github.com/fletchhq/tally"
-	"github.com/fletchhq/tally/tallytest"
+	"fletch.page/audit"
+	"fletch.page/auth/rbac"
+	"fletch.page/sight"
+	"fletch.page/sight/sighttest"
+	"fletch.page/tally"
+	"fletch.page/tally/tallytest"
 
-	tallysight "github.com/fletchhq/tally/sight"
+	tallysight "fletch.page/tally/sight"
 )
 
 var ctx = context.Background()

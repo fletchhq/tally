@@ -9,9 +9,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/fletchhq/fletch/auth"
-	"github.com/fletchhq/fletch/auth/rbac"
-	"github.com/fletchhq/tally"
+	"fletch.page/auth"
+	"fletch.page/auth/rbac"
+	"fletch.page/tally"
 )
 
 // The demo directory: a real app loads users and teams from its database.

@@ -1,12 +1,12 @@
-module github.com/fletchhq/tally/nock
+module fletch.page/tally/nock
 
 go 1.27
 
 require (
-	github.com/fletchhq/fletch/nock v0.3.0
-	github.com/fletchhq/fletch/nock/postgres v0.3.0
-	github.com/fletchhq/fletch/nock/sqlite v0.3.0
-	github.com/fletchhq/tally v0.1.0
+	fletch.page/nock v0.5.0
+	fletch.page/nock/postgres v0.5.0
+	fletch.page/nock/sqlite v0.5.0
+	fletch.page/tally v0.2.0
 )
 
 require (

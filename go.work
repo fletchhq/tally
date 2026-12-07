@@ -12,11 +12,11 @@ use (
 )
 
 replace (
-	github.com/fletchhq/tally v0.1.0 => .
-	github.com/fletchhq/tally/nock v0.1.0 => ./nock
-	github.com/fletchhq/tally/paddle v0.1.0 => ./paddle
-	github.com/fletchhq/tally/portal v0.1.0 => ./portal
-	github.com/fletchhq/tally/quiver v0.1.0 => ./quiver
-	github.com/fletchhq/tally/sight v0.1.0 => ./sight
-	github.com/fletchhq/tally/stripe v0.1.0 => ./stripe
+	fletch.page/tally v0.2.0 => .
+	fletch.page/tally/nock v0.2.0 => ./nock
+	fletch.page/tally/paddle v0.2.0 => ./paddle
+	fletch.page/tally/portal v0.2.0 => ./portal
+	fletch.page/tally/quiver v0.2.0 => ./quiver
+	fletch.page/tally/sight v0.2.0 => ./sight
+	fletch.page/tally/stripe v0.2.0 => ./stripe
 )

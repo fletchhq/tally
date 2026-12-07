@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"time"
 
-	nockdb "github.com/fletchhq/fletch/nock"
-	"github.com/fletchhq/tally"
+	nockdb "fletch.page/nock"
+	"fletch.page/tally"
 )
 
 var _ tally.CreditStore = (*Store)(nil)

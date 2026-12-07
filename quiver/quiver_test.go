@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	qv "github.com/fletchhq/fletch/quiver"
-	"github.com/fletchhq/tally"
-	tallyquiver "github.com/fletchhq/tally/quiver"
-	"github.com/fletchhq/tally/tallytest"
+	qv "fletch.page/quiver"
+	"fletch.page/tally"
+	tallyquiver "fletch.page/tally/quiver"
+	"fletch.page/tally/tallytest"
 )
 
 // txStore commits a Quiver MemoryTx together with each store transaction,

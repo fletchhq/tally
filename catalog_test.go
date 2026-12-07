@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fletchhq/tally"
+	"fletch.page/tally"
 )
 
 func TestMoneyFormat(t *testing.T) {

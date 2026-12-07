@@ -1,6 +1,6 @@
 package main
 
-import "github.com/fletchhq/tally"
+import "fletch.page/tally"
 
 // Features and limits the app checks. Plans grant them; code asks for them
 // by name, never by plan.
